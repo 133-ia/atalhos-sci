@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="theme-color" content="#090c2a">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de Atalhos</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23090c2a%27/%3E%3Cpath d=%27M32 14 16 20v11c0 9.5 6.8 17.6 16 21 9.2-3.4 16-11.5 16-21V20z%27 fill=%27none%27 stroke=%27%23ffb020%27 stroke-width=%273.5%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M32 25v10M32 41h.01%27 stroke=%27%23ffb020%27 stroke-width=%274%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#090c2a; --text:#eef0fa; --muted:#9097bd; --dim:#5f6592;
+    --border:rgba(255,255,255,.08);
+    --sans:"IBM Plex Sans",-apple-system,"Segoe UI",sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh;color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+    background:
+      radial-gradient(900px 500px at 10% -10%, rgba(79,140,255,.15), transparent 60%),
+      radial-gradient(700px 500px at 100% 110%, rgba(255,90,61,.10), transparent 60%),
+      var(--bg);
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px);background-size:22px 22px;
+    -webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%);
+  }
+  .wrap{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:24px 32px;
+        min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+
+  header{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:18px;animation:fade .5s both}
+  .eyebrow{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+  .eyebrow i{width:7px;height:7px;border-radius:50%;background:#2fd8ad;animation:ping 2.4s infinite}
+  h1{margin:6px 0 0;font-size:28px;font-weight:600;letter-spacing:-.02em}
+  h1 span{background:linear-gradient(90deg,#ffc04d,#ff6a4d);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .clock{text-align:right;font-family:var(--mono);color:var(--muted);font-size:12px}
+  .clock b{display:block;color:var(--text);font-weight:500;font-size:28px;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+
+  .toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px;animation:fade .5s .1s both}
+  .filters{display:flex;gap:8px;flex-wrap:wrap}
+  .search{position:relative;flex:none}
+  .search input{width:240px;font:400 13px var(--sans);color:var(--text);background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:999px;padding:6px 36px 6px 34px;outline:none;transition:.15s}
+  .search input::placeholder{color:var(--dim)}
+  .search input:focus{border-color:rgba(125,149,255,.6);background:rgba(255,255,255,.06)}
+  .search svg{position:absolute;left:12px;top:50%;width:14px;height:14px;transform:translateY(-50%);color:var(--dim)}
+  .search kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%)}
+  .filters button{
+    --c:#9097bd;font:500 12px var(--sans);color:var(--muted);cursor:pointer;
+    background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:999px;padding:5px 12px;
+    display:flex;align-items:center;gap:7px;transition:.15s;
+  }
+  .filters button::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+  .filters button:hover{color:var(--text);border-color:rgba(255,255,255,.18)}
+  .filters button.on{color:#0b0f2e;font-weight:600;background:var(--c);border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent),0 6px 20px -6px var(--c)}
+  .filters button.on::before{background:#0b0f2e}
+  .filters button.on .count{color:rgba(11,15,46,.65)}
+  .filters .count{font-family:var(--mono);font-size:10.5px;color:var(--dim)}
+
+  .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+
+  a.tile{
+    --c:#7d95ff;position:relative;display:flex;flex-direction:column;gap:9px;padding:12px 13px;border-radius:12px;min-width:0;
+    text-decoration:none;color:var(--text);overflow:hidden;isolation:isolate;
+    background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));
+    border:1px solid var(--border);
+    transition:transform .2s,border-color .2s,box-shadow .2s,opacity .25s,filter .25s;
+    animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.1s + var(--i)*.025s);
+  }
+  a.tile::before{content:"";position:absolute;z-index:-1;width:180px;height:180px;top:-95px;right:-75px;border-radius:50%;
+    background:radial-gradient(circle,var(--c),transparent 70%);opacity:.14;transition:opacity .25s}
+  a.tile::after{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;
+    background:linear-gradient(90deg,transparent,var(--c),transparent);opacity:.5;transition:opacity .25s}
+  a.tile:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--c) 45%,transparent);box-shadow:0 14px 36px -18px var(--c)}
+  a.tile:hover::before{opacity:.3}
+  a.tile:hover::after{opacity:1}
+  a.tile:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+  a.tile.off{opacity:.12;filter:grayscale(1) blur(.6px);transform:scale(.96);pointer-events:none;animation:none}
+  a.tile.hl{border-color:color-mix(in srgb,var(--c) 60%,transparent);
+    background:linear-gradient(180deg,color-mix(in srgb,var(--c) 14%,transparent),rgba(255,255,255,.02));
+    box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 35%,transparent),0 12px 34px -14px var(--c)}
+  a.tile.hl::before{opacity:.38}
+  a.tile.hl::after{opacity:1}
+  a.tile.hl .icon{background:color-mix(in srgb,var(--c) 26%,transparent);border-color:var(--c)}
+  a.tile.pop{animation:pop .45s cubic-bezier(.2,.9,.3,1.3) both;animation-delay:calc(var(--k)*.04s)}
+  a.tile.first{border-color:color-mix(in srgb,var(--c) 55%,transparent)}
+
+  .top{display:flex;justify-content:space-between;align-items:flex-start}
+  .icon{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
+        background:color-mix(in srgb,var(--c) 16%,transparent);border:1px solid color-mix(in srgb,var(--c) 38%,transparent);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+  .icon svg{width:21px;height:21px;color:var(--c);transition:transform .3s}
+  a.tile:hover .icon svg{transform:scale(1.08)}
+  .side{display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+  .tag{font-size:9px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--c);
+       padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--c) 12%,transparent);white-space:nowrap}
+  .key{font-family:var(--mono);font-size:10.5px;color:var(--dim);border:1px solid var(--border);border-radius:5px;padding:0 6px}
+  .name{font-size:14px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden}
+  .name .t{overflow:hidden;text-overflow:ellipsis}
+  .name .arr{color:var(--c);opacity:0;transform:translate(-4px,4px);transition:.2s;font-size:14px}
+  a.tile:hover .name .arr{opacity:1;transform:none}
+  .host{color:var(--muted);font-size:11.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  footer{margin-top:16px;display:flex;justify-content:space-between;color:var(--dim);font-size:12px;animation:fade .6s .5s both}
+  kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 5px;color:var(--muted)}
+
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  @keyframes pop{0%{transform:scale(.94);opacity:.4}60%{transform:scale(1.03)}100%{transform:none;opacity:1}}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @keyframes ping{0%{box-shadow:0 0 0 0 rgba(47,216,173,.55)}80%,100%{box-shadow:0 0 0 8px rgba(47,216,173,0)}}
+
+  @media (max-height:660px){
+    .wrap{justify-content:flex-start;padding-top:12px;padding-bottom:12px}
+    .grid{gap:8px}
+    header{margin-bottom:10px}.toolbar{margin-bottom:10px}
+    h1{font-size:24px}.clock b{font-size:24px}
+    a.tile{padding:9px 12px;gap:6px}.icon{width:34px;height:34px}
+    footer{margin-top:10px}
+  }
+  @media (max-width:1180px){.grid{grid-template-columns:repeat(4,1fr)}.toolbar{flex-wrap:wrap}}
+  @media (max-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}}
+  @media (max-width:740px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:500px){
+    .grid{grid-template-columns:1fr}.wrap{padding:20px 16px}
+    header{flex-direction:column;align-items:flex-start}.clock{text-align:left}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow"><i></i>Rio Grande do Sul · Brasil</div>
+      <h1>Painel de <span>Atalhos</span></h1>
+    </div>
+    <div class="clock"><b id="time">--:--</b><span id="date"></span> · <span id="utc"></span></div>
+  </header>
+
+  <div class="toolbar">
+    <nav class="filters" id="filters"></nav>
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Buscar atalho…" autocomplete="off" aria-label="Buscar atalho">
+      <kbd>/</kbd>
+    </label>
+  </div>
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    <span>Tecle <kbd>/</kbd> para buscar e <kbd>Enter</kbd> para abrir o primeiro resultado · <kbd>Esc</kbd> limpa</span>
+    <span id="greet"></span>
+  </footer>
+</div>
+
+<script>
+/* ====== EDITE AQUI ======
+   Para adicionar, remover ou trocar um link, altere a lista abaixo.
+   grupo: meteo | alerta | fogo | seg     icone: um dos nomes em ICONES   cor: qualquer cor hex */
+const LINKS = [
+  // Meteorologia
+  { nome:"Nimbus",            url:"https://nimbus.nucleodeprevisao.com/",                                     host:"nucleodeprevisao.com",     grupo:"meteo",  icone:"nuvemSol",   cor:"#4fb3ff" },
+  { nome:"Windy",             url:"https://www.windy.com/pt/-Chuva-trov%C3%A3o-rain?rain,-30.117,-51.266,5",  host:"chuva e trovoadas",        grupo:"meteo",  icone:"tempestade", cor:"#c26bff" },
+  { nome:"INMET Mapas",       url:"https://mapas.inmet.gov.br/",                                              host:"mapas.inmet.gov.br",       grupo:"meteo",  icone:"termometro", cor:"#34d3c5" },
+  { nome:"Ventusky",          url:"https://www.ventusky.com/pt#p=-30.3;-52.9;5",                              host:"ventusky.com",             grupo:"meteo",  icone:"vento",      cor:"#8b9dff" },
+  { nome:"Zoom Earth",        url:"https://zoom.earth/",                                                      host:"satélite em tempo real",   grupo:"meteo",  icone:"globo",      cor:"#5ee08a" },
+  // Alertas e riscos
+  { nome:"Cemaden Alertas",   url:"https://painelalertas.cemaden.gov.br/",                                    host:"painel de alertas",        grupo:"alerta", icone:"sino",       cor:"#ffb020" },
+  { nome:"GeoRisk",           url:"https://georisk.cemaden.gov.br/",                                          host:"Cemaden",                  grupo:"alerta", icone:"montanha",   cor:"#f472b6" },
+  { nome:"Defesa Civil RS",   url:"https://www.defesacivil.rs.gov.br/avisos-e-boletins",                      host:"avisos e boletins",        grupo:"alerta", icone:"megafone",   cor:"#ff8a3d" },
+  { nome:"SACE",              url:"https://sace.sgb.gov.br/",                                                 host:"SGB · alerta hidrológico", grupo:"alerta", icone:"agua",       cor:"#22c3ee" },
+  { nome:"SNIRH Gestor PCD",  url:"https://www.snirh.gov.br/gestorpcd",                                       host:"estações · ANA",           grupo:"alerta", icone:"estacao",    cor:"#60a5fa" },
+  // Queimadas
+  { nome:"Painel do Fogo",    url:"https://panorama.sipam.gov.br/painel-do-fogo",                             host:"SIPAM",                    grupo:"fogo",   icone:"chama",      cor:"#ff5a3d" },
+  { nome:"NASA FIRMS",        url:"https://firms.modaps.eosdis.nasa.gov/map/#d:24hrs;@0.0,0.0,3.0z",          host:"focos de calor · 24h",     grupo:"fogo",   icone:"satelite",   cor:"#ff4d8d" },
+  // Mapas e GIS
+  { nome:"ArcGIS Conteúdo",   url:"https://ufrgs.maps.arcgis.com/home/content.html?sortField=modified&sortOrder=desc&view=table#my", host:"ufrgs.maps.arcgis.com", grupo:"gis", icone:"camadas", cor:"#2fc4a8" },
+  { nome:"Survey123",         url:"https://survey123.arcgis.com/surveys",                                     host:"formulários de campo",     grupo:"gis",    icone:"formulario", cor:"#facc15" },
+  { nome:"Map Viewer",        url:"https://ufrgs.maps.arcgis.com/apps/mapviewer/index.html?webmap=5962e453f6e34057b9ca14b340cb524a", host:"web map · UFRGS", grupo:"gis", icone:"mapa", cor:"#5b9bff" },
+  { nome:"CalTopo",           url:"https://caltopo.com/m/107GKCP/1NFU6R16R3JHPP00",                           host:"mapa topográfico",         grupo:"gis",    icone:"topo",       cor:"#a3e635" },
+  { nome:"Google My Maps",    url:"https://www.google.com/maps/d/viewer?mid=1ZlKA__gK8tH-WY6mbDeQzltsiwao7Q8&femb=1&ll=-29.64811544028644%2C-53.35484615&z=6", host:"mapa RS", grupo:"gis", icone:"pino", cor:"#34d399" },
+  { nome:"Manchas Inundação", url:"https://www.defesacivil.rs.gov.br/manchas-de-inundacao",                host:"Defesa Civil RS",          grupo:"gis",    icone:"inundacao",  cor:"#38bdf8" },
+  { nome:"IEDE RS",           url:"https://iede.rs.gov.br/",                                                  host:"dados espaciais do RS",    grupo:"gis",    icone:"dados",      cor:"#c084fc" },
+  // Operacional
+  { nome:"Intranet CBMRS",    url:"https://intranet.cbm.rs.gov.br/",                                          host:"intranet.cbm.rs.gov.br",   grupo:"ops",    icone:"escudoChama",cor:"#ff6b4a" },
+  { nome:"Google Drive",      url:"https://drive.google.com/drive/folders/1iIcqTRR0Wpg6gmJtj3xJFoYg22sNImMD?lfhs=2", host:"pasta compartilhada", grupo:"ops", icone:"pasta", cor:"#4ade80" },
+  { nome:"SINESP",            url:"https://seguranca.sinesp.gov.br/sinesp-seguranca/login.jsf?goto=CADASTROS#/", host:"segurança pública",     grupo:"ops",    icone:"escudo",     cor:"#a5b4fc" },
+  { nome:"S2iD",              url:"https://s2id.mi.gov.br/",                                                  host:"registro de desastres",    grupo:"ops",    icone:"documento",  cor:"#fb923c" },
+  { nome:"Waze Partner Hub",  url:"https://www.waze.com/partnerhub/resources",                                host:"trânsito · Waze",          grupo:"ops",    icone:"rota",       cor:"#67e8f9" },
+];
+
+const GRUPOS = {
+  meteo:  { nome:"Meteorologia",     cor:"#4fb3ff" },
+  alerta: { nome:"Alertas e Riscos", cor:"#ffb020" },
+  fogo:   { nome:"Queimadas",        cor:"#ff5a3d" },
+  gis:    { nome:"Mapas e GIS",      cor:"#2fc4a8" },
+  ops:    { nome:"Operacional",      cor:"#a5b4fc" },
+};
+
+const ICONES = {
+  nuvemSol:  '<path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 11.1 3.5 3.5 0 0 0 7 18z"/><path d="M12 3v2M5.6 5.6l1.4 1.4M18.4 5.6 17 7"/>',
+  tempestade:'<path d="M7 14h9.5a3.5 3.5 0 0 0 .5-6.97A5 5 0 0 0 7.3 8.2 3 3 0 0 0 7 14z"/><path d="m12 14-2 4h3l-2 4"/><path d="M6 17l-1 2M17 17l-1 2"/>',
+  termometro:'<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 9v7"/><path d="M17 5h3M17 9h2"/>',
+  vento:     '<path d="M3 8h10.5a2.5 2.5 0 1 0-2.5-2.5"/><path d="M3 12h15.5a2.5 2.5 0 1 1-2.5 2.5"/><path d="M3 16h7"/>',
+  globo:     '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3C9.5 5.6 8.2 8.6 8.2 12s1.3 6.4 3.8 9"/>',
+  sino:      '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/><path d="M12 8v3M12 13.5h.01"/>',
+  montanha:  '<path d="m2 20 7-13 4 7 2.5-3.5L22 20z"/><path d="m9 7 .8 4-1.8 2 1 3"/>',
+  megafone:  '<path d="M3 10v4h3l7 4V6L6 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/>',
+  agua:      '<path d="M3 15c2 0 2-1.5 4.5-1.5S10 15 12 15s2.5-1.5 4.5-1.5S19 15 21 15"/><path d="M3 19.5c2 0 2-1.5 4.5-1.5s2.5 1.5 4.5 1.5 2.5-1.5 4.5-1.5 2.5 1.5 4.5 1.5"/><path d="M12 3v7.5M9 7.5l3 3 3-3"/>',
+  chama:     '<path d="M12 2.5c2.6 3 5.5 5.7 5.5 10a5.5 5.5 0 0 1-11 0c0-2.2.9-3.9 2.2-5.4.3 1.9 1.4 3 2.5 3-.2-2.6-.1-4.9.8-7.6z"/><path d="M12 14.5c.9 1 1.8 1.8 1.8 3a1.8 1.8 0 0 1-3.6 0c0-1.2.9-2 1.8-3z"/>',
+  satelite:  '<path d="m9.5 7.5 3-3 7 7-3 3z"/><path d="m5 12 3-3M12 19l3-3"/><path d="m2.5 9.5 3-3 2.5 2.5-3 3zM12 19l2.5 2.5 3-3L15 16"/><path d="M4 20a4 4 0 0 1 4-4"/>',
+  estacao:   '<path d="M12 10v11M8 21h8"/><path d="m9 21 3-11 3 11"/><circle cx="12" cy="8" r="2"/><path d="M8.5 4.5a5 5 0 0 0 0 7M15.5 4.5a5 5 0 0 1 0 7"/>',
+  camadas:   '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/><path d="m3 17.5 9 5 9-5" opacity=".5"/>',
+  formulario:'<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 2h6v4H9z"/><path d="m8.5 11 1.5 1.5L13 9.5M8.5 17l1.5 1.5 3-3"/><path d="M15 11.5h1.5M15 17.5h1.5"/>',
+  mapa:      '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',
+  topo:      '<path d="M4 17c2-4 5-6 8-6s6 2 8 6"/><path d="M7 17c1.4-2.4 3-3.5 5-3.5s3.6 1.1 5 3.5"/><path d="M10.5 17c.4-.8.9-1.2 1.5-1.2s1.1.4 1.5 1.2"/><path d="M3 20h18"/><path d="M12 3v5M10 6l2 2 2-2" opacity=".7"/>',
+  pino:      '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  inundacao: '<path d="M4 11 12 4l8 7"/><path d="M6 9.5V14M18 9.5V14"/><path d="M3 17c1.5 0 1.5-1.2 3-1.2s1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2"/><path d="M3 21c1.5 0 1.5-1.2 3-1.2s1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2"/>',
+  dados:     '<ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/><path d="M5 11.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/>',
+  escudoChama:'<path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5z"/><path d="M12 7c1.5 2 3 3.2 3 5.5a3 3 0 0 1-6 0c0-1 .4-1.8 1-2.5.2 1 .8 1.5 1.3 1.5 0-1.8.2-3 .7-4.5z"/>',
+  pasta:     '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 10h18"/>',
+  documento: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v4M12 17.5h.01"/>',
+  rota:      '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/>',
+  escudo:    '<path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/>',
+};
+/* ====== FIM DA ÁREA DE EDIÇÃO ====== */
+
+const grid = document.getElementById('grid');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+LINKS.forEach((l, i) => {
+  const a = document.createElement('a');
+  a.className = 'tile'; a.href = l.url; a.target = '_blank'; a.rel = 'noopener';
+  a.dataset.grupo = l.grupo; a.title = l.nome;
+  a.dataset.busca = (l.nome + ' ' + l.host + ' ' + (GRUPOS[l.grupo]?.nome || '')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  a.style.setProperty('--c', l.cor); a.style.setProperty('--i', i);
+  a.innerHTML = `
+    <div class="top">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONES[l.icone] || ICONES.globo}</svg></div>
+      <div class="side"><span class="tag">${esc(GRUPOS[l.grupo]?.nome || '')}</span></div>
+    </div>
+    <div><div class="name"><span class="t">${esc(l.nome)}</span><span class="arr">↗</span></div><div class="host">${esc(l.host)}</div></div>`;
+  grid.appendChild(a);
+});
+
+// Filtros
+const filters = document.getElementById('filters');
+const mkBtn = (key, nome, cor, n) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.dataset.key = key; b.style.setProperty('--c', cor);
+  b.innerHTML = `${esc(nome)} <span class="count">${n}</span>`;
+  b.onclick = () => setFilter(key === grupoAtual && key !== 'todos' ? 'todos' : key);
+  filters.appendChild(b);
+};
+mkBtn('todos', 'Todos', '#eef0fa', LINKS.length);
+Object.entries(GRUPOS).forEach(([k, g]) => mkBtn(k, g.nome, g.cor, LINKS.filter(l => l.grupo === k).length));
+let grupoAtual = null;
+const q = document.getElementById('q');
+const tiles = [...grid.querySelectorAll('a.tile')];
+const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function aplicar(){
+  const termo = norm(q.value);
+  let primeiro = null;
+  tiles.forEach(a => {
+    const ok = (grupoAtual === 'todos' || a.dataset.grupo === grupoAtual) && (!termo || a.dataset.busca.includes(termo));
+    a.classList.toggle('off', !ok);
+    a.classList.toggle('hl', ok && grupoAtual !== 'todos');
+    a.classList.remove('first');
+    if (ok && !primeiro) primeiro = a;
+  });
+  if (termo && primeiro) primeiro.classList.add('first');
+  return primeiro;
+}
+function setFilter(key){
+  const mudou = key !== grupoAtual;
+  grupoAtual = key;
+  filters.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.key === key));
+  aplicar();
+  if (mudou && key !== 'todos') {
+    let k = 0;
+    tiles.forEach(a => {
+      a.classList.remove('pop');
+      if (!a.classList.contains('off')) { a.style.setProperty('--k', k++); void a.offsetWidth; a.classList.add('pop'); }
+    });
+  }
+}
+setFilter('todos');
+q.addEventListener('input', aplicar);
+q.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { const p = aplicar(); if (p) p.click(); }
+  if (e.key === 'Escape') { q.value = ''; setFilter('todos'); q.blur(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.target === q || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === '/') { e.preventDefault(); q.focus(); }
+  if (e.key === 'Escape') { q.value = ''; setFilter('todos'); }
+});
+
+// Relógio
+const pad = v => String(v).padStart(2, '0');
+const tick = () => {
+  const d = new Date(), h = d.getHours();
+  document.getElementById('time').textContent = pad(h) + ':' + pad(d.getMinutes());
+  document.getElementById('date').textContent = d.toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long'});
+  document.getElementById('utc').textContent = pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) + ' UTC';
+  document.getElementById('greet').textContent = (h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + ', bom serviço.';
+};
+tick(); setInterval(tick, 15000);
+</script>
+</body>
+</html>
