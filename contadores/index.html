@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIG2I - Contadores</title>
+<link rel="preconnect" href="https://services3.arcgis.com" crossorigin>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#1c1b1b;color:#fff;font-family:"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+#g{height:100%;display:grid;gap:8px}
+.esq{grid-template:repeat(5,minmax(0,1fr))/repeat(3,minmax(0,1fr));--t:min(2.94vh,2.8vw);--n:min(9.5vh,12vw)}
+.topo{grid-template:minmax(0,1fr)/repeat(6,minmax(0,1fr));--t:min(15vh,1.5vw);--n:min(48vh,7.4vw)}
+.dir{grid-template:minmax(0,43fr) minmax(0,119fr) minmax(0,128fr) minmax(0,140fr)/minmax(0,1fr);--t:min(3.7vh,9.2vw);--n:min(12vh,40vw)}
+.c{position:relative;background:#1c2027;border:1px solid var(--b);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.t{font-weight:700;font-size:var(--t);line-height:1.2;white-space:nowrap}
+.n{font-variant-numeric:tabular-nums;font-family:Impact,"Arial Narrow",sans-serif;font-size:var(--n);line-height:1.15;transition:opacity .4s}
+/* zero discreto, numero aceso */
+.z .n{opacity:.32}
+.z .t{color:#aeb6c2}
+/* cor por gravidade */
+.g1{border-color:#f4c430;background:#2b2716}
+.g1 .n{color:#ffd23f}
+.g2{border-color:#ff5252;background:#4a1519}
+.g2 .n{color:#fff}
+/* algo novo: pulsa e mostra +n */
+.novo{animation:pulsa 1s ease-in-out 8}
+@keyframes pulsa{50%{box-shadow:inset 0 0 0 3px #fff}}
+.m{position:absolute;bottom:6%;right:4%;padding:0 .45em;border-radius:1em;background:#fff;color:#111;font-weight:800;font-size:calc(var(--t)*.95);line-height:1.45}
+.e{font-size:calc(var(--t)*.9);line-height:1.2;font-weight:600;color:#ffd9d9;white-space:nowrap}
+.dir .m{bottom:auto;top:44%}
+.e:empty{display:none}
+.velho:not(.dir)::after{content:"SEM CONEXÃO · números parados";position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#c62828;color:#fff;font-weight:800;font-size:calc(var(--t)*1.3);padding:.5em 1em;border-radius:.6em;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.novo{animation:none;box-shadow:inset 0 0 0 3px #fff}}
+.velho .n{opacity:.35}
+.h{color:#f4c430;font-size:calc(var(--t)*.93)}
+.s{font-size:min(2.5vh,7vw);line-height:1.2;color:#9aa4b2;white-space:nowrap}
+.velho .s{color:#ff6b6b;font-weight:700}
+</style>
+</head>
+<body>
+<div id="g"></div>
+<script>
+(function(){
+"use strict";
+/* Inicio da operacao: 27/12/2026 00:00 de Brasilia (03:00 UTC) */
+var INICIO="CreationDate >= timestamp '2026-12-27 03:00:00'";
+/* Limites de cor: [amarelo a partir de, vermelho a partir de] */
+var GRAVE={oc1:[1,3],log:[1,3],nec:[1,3]};
+var INTERVALO=5000, LIMITE=8000, VELHO=20000;
+var BASE="https://services3.arcgis.com/txu3Aw836B0Ze9Ef/arcgis/rest/services/survey123_";
+var PC="f5986eb3e977473ea4e5e7954e83f622",EQ="3141d14430f0413386749238191055b6",RE="fbcd1deb935b4947b68d1fff6cd775ad",
+    IN="173def0e79144422a574d3efbf3074f3",SE="f9c6f4849aae4288b992addd9f1177a6",LO="310900c64a0c45119ed08e5502e9b5ad",
+    NE="a95e30da47d844ba883be0f698fb61a8",OC="97f91d65367d4db6ba21eaf33c2c79c9";
+var AZ="#00677d",VE="#4caf50",AM="#f4c430";
+var BLOCOS={
+ esq:[["Postos de Comando","pc","#2c323b"],["Equipes Operando","eq",AZ],["Operadores","operadores",AZ],
+  ["Viaturas","viaturas",AZ],["Embarcações a Motor","embarcacoes_a_motor",AZ],["Embarcações a Remo","embarcacoes_a_remo",AZ],
+  ["Binômios","caes",AZ],["Drones","drones",AZ],["Aeronaves","helicopteros",AZ],
+  ["Pessoas Salvas","n_mero_de_pessoas_salvas",VE],["Animais Salvos","n_mero_de_animais_salvos",VE],["Corpos Recup.","corpos_recuperados",VE],
+  ["Ajuda humanitária","ajuda_humanitaria",VE],["Remoções de Risco","arvores_cortadas",VE],["Vistorias em Locais","vistorias_em_locais_de_risco",VE]],
+ topo:[["Informe int.","inf",AM],["Setores Ativos","set",AM],["Equipes Chegando","cheg",AM],["Equipes Saindo","sai",AM],["Pedido de Log.","log",AM],["Nec. Humanitárias","nec",AM]],
+ dir:[["Status de Ocorrências",null,"#b1a300"],["Sem Equipe","oc1","#b9586f"],["Em Andamento","oc2",AZ],["Concluído","oc3","#ffffff"]]
+};
+var b=window.BLOCO||new URLSearchParams(location.search).get("b"); if(!BLOCOS[b])b="esq";
+var g=document.getElementById("g"); g.className=b;
+var el={},cx={},hora=null,espera=null,desde=null;
+BLOCOS[b].forEach(function(x){
+ var c=document.createElement("div"); c.className="c"; c.style.setProperty("--b",x[2]);
+ var t=document.createElement("div"); t.className="t"+(x[1]?"":" h"); t.textContent=x[0]; c.appendChild(t);
+ var n=document.createElement("div");
+ if(x[1]){n.className="n";n.textContent="–";el[x[1]]=n;cx[x[1]]=c}else{n.className="s";n.textContent="conectando…";hora=n}
+ c.appendChild(n); if(x[1]==="oc1"){espera=document.createElement("div");espera.className="e";c.appendChild(espera)} g.appendChild(c);
+});
+function poe(k,v){
+ var n=el[k];if(!n)return;v=Math.round(v||0);
+ var c=cx[k],ant=n.textContent==="–"?null:+n.textContent;
+ if(ant===v)return;
+ n.textContent=v;
+ var L=GRAVE[k];
+ c.classList.toggle("z",v===0);
+ c.classList.toggle("g2",!!L&&v>=L[1]);
+ c.classList.toggle("g1",!!L&&v>=L[0]&&v<L[1]);
+ if(ant!==null&&v>ant)aviso(c,v-ant);
+}
+function aviso(c,d){
+ var m=c.querySelector(".m");
+ if(m)d+=+m.dataset.d;else{m=document.createElement("div");m.className="m";c.appendChild(m)}
+ m.dataset.d=d;m.textContent="+"+d;
+ c.classList.remove("novo");void c.offsetWidth;c.classList.add("novo");
+ clearTimeout(c._t);c._t=setTimeout(function(){c.classList.remove("novo");m.remove()},8000);
+}
+function tempo(ms){var m=Math.max(0,Math.floor(ms/60000));if(m<1)return"espera menos de 1 min";if(m<60)return"espera "+m+" min";
+ var h=Math.floor(m/60);if(h<24)return"espera "+h+" h"+(m%60?" "+m%60+" min":"");var d=Math.floor(h/24);return"espera "+d+(d>1?" dias":" dia")}
+function q(id,where,extra){
+ var p=new URLSearchParams({f:"json",where:where,returnGeometry:"false",_:Date.now()});
+ for(var k in extra)p.set(k,extra[k]);
+ var a=new AbortController(),tm=setTimeout(function(){a.abort()},LIMITE);
+ return fetch(BASE+id+"_form/FeatureServer/0/query?"+p,{signal:a.signal,credentials:"omit",cache:"no-store"})
+  .then(function(r){return r.json()}).then(function(j){if(j.error)throw new Error(j.error.message);return j})
+  .finally(function(){clearTimeout(tm)});
+}
+function conta(id,w,k){return q(id,w,{returnCountOnly:"true"}).then(function(j){poe(k,j.count)})}
+function est(campos){return JSON.stringify(campos.map(function(c){return{statisticType:c==="objectid"?"count":"sum",onStatisticField:c,outStatisticFieldName:"s_"+c}}))}
+function dia(n){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+n);return"timestamp '"+d.toISOString().slice(0,19).replace("T"," ")+"'"}
+var REC=["operadores","viaturas","embarcacoes_a_motor","embarcacoes_a_remo","caes","drones","helicopteros"];
+var SAL=["n_mero_de_pessoas_salvas","n_mero_de_animais_salvos","corpos_recuperados","ajuda_humanitaria","arvores_cortadas","vistorias_em_locais_de_risco"];
+var LER={
+ esq:function(){return[
+  conta(PC,"status_do_posto_de_comando = 'Ativo'","pc"),
+  q(EQ,"status_da_equipe IN ('Disponível','Designado')",{outStatistics:est(["objectid"].concat(REC))}).then(function(j){var a=(j.features[0]||{}).attributes||{};poe("eq",a.s_objectid);REC.forEach(function(c){poe(c,a["s_"+c])})}),
+  q(RE,INICIO,{outStatistics:est(SAL)}).then(function(j){var a=(j.features[0]||{}).attributes||{};SAL.forEach(function(c){poe(c,a["s_"+c])})})
+ ]},
+ topo:function(){return[
+  conta(IN,INICIO,"inf"),
+  conta(SE,"status_do_setor <> 'Finalizado'","set"),
+  conta(EQ,"status_da_equipe = 'Solicitado'","cheg"),
+  conta(EQ,"status_da_equipe <> 'Desmobilizado' AND desmobilizacao >= "+dia(1)+" AND desmobilizacao < "+dia(2),"sai"),
+  conta(LO,"status_da_solicita_o = 'Pendente'","log"),
+  conta(NE,"(despacho IS NULL OR despacho = 'Pendente') AND (descreva_a_situacao IS NOT NULL OR necessidades_das_vitimas IS NOT NULL)","nec")
+ ]},
+ dir:function(){return[
+  q(OC,"status_do_evento <> 'Concluído' OR "+INICIO,{groupByFieldsForStatistics:"status_do_evento",outStatistics:JSON.stringify(JSON.parse(est(["objectid"])).concat({statisticType:"min",onStatisticField:"CreationDate",outStatisticFieldName:"ini"}))}).then(function(j){var m={};desde=null;j.features.forEach(function(f){m[f.attributes.status_do_evento]=f.attributes.s_objectid;if(f.attributes.status_do_evento==="Aguardando Equipe")desde=f.attributes.ini});
+   poe("oc1",m["Aguardando Equipe"]);poe("oc2",m["Em andamento"]);poe("oc3",m["Concluído"])})
+ ]}
+};
+var ok=0,rodando=false,rel=null;
+function hhmm(t){return new Date(t).toLocaleTimeString("pt-BR")}
+function sinal(){var v=Date.now()-ok>VELHO;g.classList.toggle("velho",v&&ok>0);
+ if(espera)espera.textContent=desde?tempo(Date.now()-new Date(desde).getTime()):"";
+ if(hora)hora.textContent=ok?(v?"SEM CONEXÃO "+hhmm(ok).slice(0,5):"atualizado "+hhmm(ok)):"conectando…"}
+function roda(){
+ if(rodando)return;rodando=true;clearTimeout(rel);
+ Promise.allSettled(LER[b]()).then(function(r){
+  if(r.every(function(x){return x.status==="fulfilled"}))ok=Date.now();
+  rodando=false;sinal();rel=setTimeout(roda,document.hidden?30000:INTERVALO);
+ });
+}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)roda()});
+window.addEventListener("online",roda);
+setInterval(sinal,2000);
+roda();
+})();
+</script>
+</body>
+</html>
