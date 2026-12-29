@@ -171,9 +171,12 @@ function chave(n){const m=/crd\D*?(\d+)/i.exec(n||"");return m?"CRD-"+m[1]:Strin
 async function pega(u){const a=new AbortController(),t=setTimeout(()=>a.abort(),25000);try{const r=await fetch(u,{signal:a.signal,credentials:"omit",cache:"no-store"});const j=await r.json();if(j.error)throw new Error(j.error.message);return j}finally{clearTimeout(t)}}
 async function form(k){const[id,campos,geo]=FORMS[k],out=[];for(let o=0;;){const j=await pega(BASE+id+"_form/FeatureServer/0/query?"+new URLSearchParams({f:"json",where:"1=1",outFields:campos,returnGeometry:!!geo,outSR:4326,orderByFields:"CreationDate",resultOffset:o}));
  j.features.forEach(f=>out.push(Object.assign(f.attributes,geo&&f.geometry?{x:f.geometry.x,y:f.geometry.y}:{})));o+=j.features.length;if(!j.exceededTransferLimit||!j.features.length)return out}}
-async function trk(){const j=await pega(PONTE+"estatistica");if(!Array.isArray(j.trajetos))throw new Error("ponte sem estatística");return j.trajetos}
-async function pts(){const j=await pega(PONTE+"pontos");return j.features.filter(f=>f.properties.tipo==="Ponto"&&!/INSTALA/i.test(f.properties.pasta)).map(f=>({t:f.properties.horario,nome:f.properties.nome,d:f.properties.descricao}))}
-async function ler(ks){await Promise.allSettled(ks.map(async k=>{try{D[k]=await(k==="trk"?trk():k==="pts"?pts():form(k));OK[k]=Date.now();delete ERRO[k]}catch(e){ERRO[k]=e.message}}));pinta()}
+/* A ponte às vezes falha uma vez e responde na seguinte: tenta até 3 vezes antes de avisar. */
+async function ponte(tipo,campo){for(let i=0;;i++)try{const j=await pega(PONTE+tipo);if(!Array.isArray(j[campo]))throw new Error("ponte sem "+tipo);return j[campo]}catch(e){if(i>1)throw e;await new Promise(r=>setTimeout(r,2000*(i+1)))}}
+async function trk(){return ponte("estatistica","trajetos")}
+async function pts(){return(await ponte("pontos","features")).filter(f=>f.properties.tipo==="Ponto"&&!/INSTALA/i.test(f.properties.pasta)).map(f=>({t:f.properties.horario,nome:f.properties.nome,d:f.properties.descricao}))}
+async function ler(ks){const ps=ks.map(async k=>{try{D[k]=await(k==="trk"?trk():k==="pts"?pts():form(k));OK[k]=Date.now();delete ERRO[k]}catch(e){ERRO[k]=e.message}});
+ await Promise.all(ps.filter((_,i)=>FORMS[ks[i]]));pinta();await Promise.all(ps);pinta()}   // os formulários não esperam o CalTopo
 
 /* ===== Cálculo ===== */
 const v=k=>(exemplo&&window.EXEMPLO&&EXEMPLO[k])||D[k]||[];
@@ -278,7 +281,7 @@ const naArea=()=>porEquipe(linhas().filter(l=>per==="op"||pd(l.t)===per)).filter
 const corDe=es=>new Map(es.map((e,i)=>[e.eq,CORES[i]||"#666"]));
 /* Trajetos começados na área, só do período escolhido. A chegada por estrada fica fora. */
 async function trajetosDoMapa(cores){const c=centro(),id=new Map(v("trk").map(t=>[t.id,t.eq||chave(t.nome)])),fs=[];
- for(const t of["trajetos","trajetos_anteriores"])try{fs.push(...(await pega(PONTE+t)).features)}catch(e){if(t==="trajetos")throw e}
+ for(const t of["trajetos","trajetos_anteriores"])try{fs.push(...await ponte(t,"features"))}catch(e){if(t==="trajetos")throw e}
  return fs.filter(f=>f.properties.tipo!=="base"&&(per==="op"||pd(f.properties.horario)===per)&&cores.has(id.get(f.properties.id_caltopo))&&dkm(f.geometry.coordinates[0][0][1],f.geometry.coordinates[0][0][0],c)<=RAIO)
   .map(f=>({cor:cores.get(id.get(f.properties.id_caltopo)),l:f.geometry.coordinates}))}
 function carrega(tag,o){return new Promise((ok,no)=>{const e=Object.assign(document.createElement(tag),o);e.onload=ok;e.onerror=()=>no(new Error("sem acesso ao ArcGIS"));document.head.append(e)})}
@@ -340,7 +343,7 @@ const dk=$("dica");let alvo=null;
 function mostra(e){const t=e.target.closest?.("[data-d]");if(t===alvo&&t)return;alvo=t;if(!t){dk.style.display="none";return}dk.textContent=t.dataset.d;dk.style.display="block";const r=t.getBoundingClientRect(),w=dk.offsetWidth,h=dk.offsetHeight;dk.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+Math.min(r.width/2,220)-w/2))+"px";dk.style.top=(r.top-h-8>4?r.top-h-8:r.bottom+8)+"px"}
 ["pointerover","focusin"].forEach(n=>document.addEventListener(n,mostra));addEventListener("scroll",()=>{dk.style.display="none";alvo=null},true);
 if(window.FOTO){Object.assign(D,FOTO);if(FOTO.mapa)$("per").addEventListener("click",()=>{const m=FOTO.mapa[per];FOLHA=m?{per,...m}:null;folha()});pinta()}
-else{const F=Object.keys(FORMS);let n=0;const gira=async()=>{if(!document.hidden){await ler(n%2?[...F,"pts"]:[...F,"pts","trk"]);n++;if(pedido&&n===1){await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));await preparaMapa();setTimeout(()=>print(),300)}}setTimeout(gira,60000)};pinta();gira();
+else{const F=Object.keys(FORMS);let n=0;const gira=async()=>{if(!document.hidden){await ler(n%2&&!ERRO.trk?[...F,"pts"]:[...F,"pts","trk"]);n++;if(pedido&&n===1){await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));await preparaMapa();setTimeout(()=>print(),300)}}setTimeout(gira,60000)};pinta();gira();
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-(OK.eq||0)>60000)ler([...F,"pts","trk"])});setInterval(estado,15000)}
 }
 </script>
