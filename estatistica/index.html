@@ -183,7 +183,8 @@ async function form(k){const[id,campos,geo]=FORMS[k],out=[];for(let o=0;;){const
  j.features.forEach(f=>out.push(Object.assign(f.attributes,geo&&f.geometry?{x:f.geometry.x,y:f.geometry.y}:{})));o+=j.features.length;if(!j.exceededTransferLimit||!j.features.length)return out}}
 /* A ponte às vezes falha uma vez e responde na seguinte: tenta até 3 vezes antes de avisar. */
 async function ponte(tipo,campo){for(let i=0;;i++)try{const j=await pega(PONTE+tipo);if(!Array.isArray(j[campo]))throw new Error("ponte sem "+tipo);return j[campo]}catch(e){if(i>1)throw e;await new Promise(r=>setTimeout(r,2000*(i+1)))}}
-async function txt(){const j=await pega(BASE+FORMS.re[0]+"_form/FeatureServer/0/query?"+new URLSearchParams({f:"json",where:"CreationDate >= timestamp '"+new Date(INICIO).toISOString().slice(0,19).replace("T"," ")+"'",outFields:"CreationDate,id_da_equipe,relatorio_do_per_op",returnGeometry:false}));return j.features.map(f=>f.attributes)}
+async function txt(){const w="CreationDate >= timestamp '"+new Date(INICIO).toISOString().slice(0,19).replace("T"," ")+"'",le=(k,campos)=>pega(BASE+FORMS[k][0]+"_form/FeatureServer/0/query?"+new URLSearchParams({f:"json",where:w,outFields:campos,returnGeometry:false})).then(j=>j.features.map(f=>f.attributes));
+ return(await Promise.all([le("re","CreationDate,id_da_equipe,relatorio_do_per_op"),le("oc","CreationDate,status_do_evento,equipes_designadas,descricao,relatorio")])).flat()}
 async function trk(){return ponte("estatistica","trajetos")}
 async function pts(){return(await ponte("pontos","features")).filter(f=>f.properties.tipo==="Ponto"&&!/INSTALA/i.test(f.properties.pasta)).map(f=>({t:f.properties.horario,nome:f.properties.nome,d:f.properties.descricao,x:f.geometry?.coordinates?.[0],y:f.geometry?.coordinates?.[1]}))}
 async function ler(ks){const ps=ks.map(async k=>{try{D[k]=await(k==="trk"?trk():k==="pts"?pts():k==="txt"?txt():form(k));OK[k]=Date.now();delete ERRO[k]}catch(e){ERRO[k]=e.message}});
@@ -215,7 +216,7 @@ function resposta(a,f){const p=a.filter(f).filter(x=>x.EditDate>x.CreationDate);
 const PRI=[["critica","Crítica","var(--critico)"],["alta","Alta","var(--serio)"],["moderada","Moderada","var(--alerta)"],["baixa","Baixa","#8b95a3"]];
 
 function secOcorrencias(oc){if(!oc.length)return"";const st=new Map(conta(oc,o=>o.status_do_evento)),pr=new Map(conta(oc,o=>o.categoria_de_prioridade)),hh=Array(24).fill(0);oc.forEach(o=>hh[loc(o.CreationDate).getUTCHours()]++);
- const eq=conta(oc,o=>itens(o.equipes_designadas)).slice(0,8);
+ const eq=conta(oc,o=>itens(o.equipes_designadas).map(e=>noCad(e)?nomeEq(e):"Não identificada")).slice(0,8);
  return card("w12","Ocorrências: situação e tempo","",mini([[nf(st.get("Aguardando Equipe")),"Sem equipe","var(--critico)"],[nf(st.get("Em andamento")),"Em andamento","var(--azul)"],[nf(st.get("Concluído")),"Concluídas","var(--bom)"],[resposta(oc,o=>o.status_do_evento==="Concluído"),"Tempo médio até concluir (aprox.)"]]))+
  card("w5","Ocorrências por natureza","",barras(conta(oc,o=>o.natureza_da_oc),"var(--azul)","190px"))+
  card("w3","Por prioridade","",barras(PRI.filter(p=>pr.get(p[0])).map(p=>[p[1],pr.get(p[0]),p[2]]),"","84px"))+
@@ -264,12 +265,13 @@ const NUMS={um:1,uma:1,dois:2,duas:2,"três":3,tres:3,quatro:4,cinco:5,seis:6,se
 /* quantos bichos o texto diz: "5 aves" 5, "dois gatos" 2, "gato" 1, "gatos" sem número: não inventa (null) */
 function quantos(s,b){const m=new RegExp("(\\d+|"+Object.keys(NUMS).join("|")+")\\s+(?:"+b[3].source+")","i").exec(s);if(m)return+m[1]||NUMS[m[1].toLowerCase()];const p=b[3].exec(s);return p&&!/s$/i.test(p[0])?1:null}
 const lista=a=>a.length>1?a.slice(0,-1).join(", ")+" e "+a.at(-1):a[0]||"";
+const noCad=n=>v("eq").some(e=>chave(e.nome_da_equipe)===chave(n));
 const nomeEq=n=>{const k=chave(n),c=v("eq").find(e=>chave(e.nome_da_equipe)===k&&e.status_da_equipe!=="Desmobilizado");n=limpo(c?c.nome_da_equipe:n);return/^CRD-/.test(k)?k:n===n.toUpperCase()&&n.length>8&&!c?n.toLowerCase().replace(/(^|\s)(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()):n};
 function fatos(re,txt,p,oc){const F=[],NEG=/\bn[ãa]o (foi|foram|houve|h[áa]|conseg)|sem sucesso|necessit|objetivo|precis[ao]|falta\b|aguard/i;
- const frases=txt.flatMap(r=>String(r.relatorio_do_per_op||"").split(/(?<!\b(?:Srs?|Sras?|Dra?|Sd|Cb|Sgt|Ten|Cap|Maj|Cel|Av|n))\.(?=\s|$)|[;\n·•]+/i).map(s=>({s:s.trim(),e:r.id_da_equipe}))).filter(x=>x.s.length>5);
- const marcas=p.map(x=>({...x,s:(/^\d\d\/\d\d\/\d{4}/.test(x.nome)?"":x.nome+" ")+(x.d||"")})),tudo=[...frases,...marcas],bons=tudo.filter(x=>!NEG.test(x.s));
- const acha=(a,...rs)=>a.filter(x=>rs.every(r=>r.test(x.s))),eqs=a=>[...new Set(a.map(x=>x.e||x.id_da_equipe).filter(Boolean).map(nomeEq))],tot=c=>soma(re,r=>+r[c]||0),quem=c=>re.filter(r=>+r[c]>0);
- const poe=(nat,frase,a)=>F.push({nat,frase,eq:eqs(a),ct:a.some(x=>x.nome!=null)});
+ const frases=txt.filter(r=>"relatorio_do_per_op" in r).flatMap(r=>String(r.relatorio_do_per_op||"").split(/(?<!\b(?:Srs?|Sras?|Dra?|Sd|Cb|Sgt|Ten|Cap|Maj|Cel|Av|n))\.(?=\s|$)|[;\n·•]+/i).map(s=>({s:s.trim(),e:r.id_da_equipe}))).filter(x=>x.s.length>5);
+ const marcas=p.map(x=>({...x,s:(/^\d\d\/\d\d\/\d{4}/.test(x.nome)?"":x.nome+" ")+(x.d||"")})),ocs=txt.filter(r=>"descricao" in r&&r.status_do_evento==="Concluído").map(r=>({s:(r.descricao||"")+". "+(r.relatorio||""),e:itens(r.equipes_designadas).filter(noCad),t:r.CreationDate,oc:1})),tudo=[...frases,...ocs,...marcas],bons=tudo.filter(x=>!NEG.test(x.s));
+ const acha=(a,...rs)=>a.filter(x=>rs.every(r=>r.test(x.s))),eqs=a=>[...new Set(a.flatMap(x=>x.e||x.id_da_equipe).filter(Boolean).map(nomeEq))],tot=c=>soma(re,r=>+r[c]||0),quem=c=>re.filter(r=>+r[c]>0);
+ const poe=(nat,frase,a)=>F.push({nat,frase,eq:eqs(a),ct:a.some(x=>x.oc)?"Ocorrência do despacho":a.some(x=>x.nome!=null)?"Marcação no CalTopo":""});
  const pl=(n,u,m)=>`<b>${nf(n)}</b> ${n===1?u:m}`;
  const ps=tot("n_mero_de_pessoas_salvas");if(ps){const q=quem("n_mero_de_pessoas_salvas").map(r=>chave(r.id_da_equipe)),t=frases.filter(x=>q.includes(chave(x.e))&&/remo[vç]|retir|resgat|salv|evacu/i.test(x.s)&&!NEG.test(x.s)).map(x=>x.s).join(" "),g=[[/idos/i,"idosos"],[/crian[çc]/i,"crianças"],[/gestante|gr[áa]vida/i,"gestantes"]].filter(x=>x[0].test(t)).map(x=>x[1]);poe("Salvamento de pessoas",pl(ps,"pessoa salva","pessoas salvas")+(g.length&&ps>1?", entre elas "+lista(g):""),quem("n_mero_de_pessoas_salvas"))}
  const cr=tot("corpos_recuperados");if(cr)poe("Recuperação",pl(cr,"corpo recuperado","corpos recuperados"),quem("corpos_recuperados"));
@@ -280,9 +282,10 @@ function fatos(re,txt,p,oc){const F=[],NEG=/\bn[ãa]o (foi|foram|houve|h[áa]|co
  if(an)poe("Salvamento de animais",pl(an,"animal resgatado","animais resgatados")+(cit.length?an>1?", entre eles "+lista(cit.map(b=>b[1])):" ("+cit[0][0]+")":""),qa);
  const conta1=(a,b)=>{const g=[];a.forEach(x=>{const n=quantos(x.s,b),o=g.find(o=>o.x!=null&&x.x!=null&&Math.hypot(o.x-x.x,o.y-x.y)<.0002&&Math.abs(o.t-x.t)<H);if(o)o.n=o.n==null||n==null?o.n??n:Math.max(o.n,n);else g.push({...x,n})});return g.some(o=>o.n==null)?null:soma(g,o=>o.n)};   // mesmo lugar e mesma hora: é o mesmo fato
  const feito=(nat,a,b,ver)=>{const n=conta1(a,b),q=n===1?0:1;poe(nat,(n==null?b[1][0].toUpperCase()+b[1].slice(1):`<b>${nf(n)}</b> ${b[q]}`)+" "+ver+b[2]+(q?"s":""),a)};
- const mb=marcas.filter(x=>!NEG.test(x.s));
- BICHOS.forEach(b=>{if(an&&cit.includes(b))return;const a=acha(mb,/resgat|salvament|salvo|retirad/i,b[3]);if(a.length)feito("Salvamento de animais",a,b,"resgatad")});
- BICHOS.forEach(b=>{const a=acha(mb,/aliment|comida|ra[çc][ãa]o/i,b[3]);if(a.length)feito("Cuidado com animais",a,b,"alimentad")});
+ /* cada espécie sai de uma fonte só: ocorrência concluída ou, se não houver, CalTopo */
+ const mb=marcas.filter(x=>!NEG.test(x.s)),ob=ocs.filter(x=>!NEG.test(x.s)),umaFonte=(...r)=>{const a=acha(ob,...r);return a.length?a:acha(mb,...r)};
+ BICHOS.forEach(b=>{if(an&&cit.includes(b))return;const a=umaFonte(/resgat|salvament|salvo|retirad/i,b[3]);if(a.length)feito("Salvamento de animais",a,b,"resgatad")});
+ BICHOS.forEach(b=>{const a=umaFonte(/aliment|comida|ra[çc][ãa]o/i,b[3]);if(a.length)feito("Cuidado com animais",a,b,"alimentad")});
  const aj=tot("ajuda_humanitaria"),ag=acha(bons,/entreg|repass|distribu|do[ao](mos|u|d)/i,/[áa]gua|comida|aliment|mantiment|cesta|roupa|cobertor/i).filter(x=>!BICHOS.some(b=>b[3].test(x.s))||/cesta|cobertor|roupa|fam[íi]lia|morador/i.test(x.s)),oq=[[/[áa]gua/i,"água"],[/comida|aliment|mantiment|cesta/i,"alimentos"],[/roupa|cobertor/i,"agasalhos"]].filter(o=>ag.some(x=>o[0].test(x.s))).map(o=>o[1]),fm=ag.some(x=>/fam[íi]lia/i.test(x.s));
  if(aj||ag.length)poe("Ajuda humanitária",aj?pl(aj,"ajuda prestada","ajudas prestadas")+(oq.length?", com entrega de "+lista(oq)+(fm?" a família":""):""):"Entrega de "+lista(oq)+(fm?" a família":""),[...quem("ajuda_humanitaria"),...(aj?[]:ag)]);
  const rr=tot("arvores_cortadas");if(rr)poe("Remoção de risco",pl(rr,"remoção de risco feita","remoções de risco feitas"),quem("arvores_cortadas"));
@@ -293,7 +296,7 @@ function fatos(re,txt,p,oc){const F=[],NEG=/\bn[ãa]o (foi|foram|houve|h[áa]|co
  const rio=acha(marcas,/n[íi]vel|\brio\b/i,/baix(ando|ou)|subi(ndo|u)|recu(ando|ou)/i).sort((a,b)=>b.t-a.t)[0];if(rio)poe("Situação da água",/subi/i.test(rio.s)?"Nível do rio subindo, segundo as equipes":"Nível do rio baixando, segundo as equipes",[rio]);
  return F}
 function secFatos(re,txt,p,oc){const F=fatos(re,txt,p,oc);if(!F.length)return"";
- return card("w12",per==="op"?"Principais fatos da operação":"Principais fatos do período","Resumo automático do que as equipes registraram nos relatórios e no CalTopo",`<ul class="fatos">${F.map(f=>`<li><span class="nt">${f.nat}</span><span class="fr">${f.frase}</span><span class="fo">${esc(f.eq.length?f.eq.join(", "):f.ct?"Marcação no CalTopo":"")}</span></li>`).join("")}</ul>`)}
+ return card("w12",per==="op"?"Principais fatos da operação":"Principais fatos do período","Resumo automático do que as equipes registraram nos relatórios, nas ocorrências e no CalTopo",`<ul class="fatos">${F.map(f=>`<li><span class="nt">${f.nat}</span><span class="fr">${f.frase}</span><span class="fo">${esc(f.eq.length?f.eq.join(", "):f.ct)}</span></li>`).join("")}</ul>`)}
 
 /* ===== Tela ===== */
 function chips(){const ds=[...new Set(linhas().map(l=>pd(l.t)))].sort((a,b)=>b-a),hoje=pd(window.FOTO?FOTO.t:Date.now());if(!ds.includes(hoje)&&!window.FOTO)ds.unshift(hoje);
