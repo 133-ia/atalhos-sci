@@ -417,6 +417,10 @@ function mostra(e){const t=e.target.closest?.("[data-d]");if(t===alvo&&t)return;
 ["pointerover","focusin"].forEach(n=>document.addEventListener(n,mostra));addEventListener("scroll",()=>{dk.style.display="none";alvo=null},true);
 if(window.FOTO){Object.assign(D,FOTO);if(FOTO.mapa)$("per").addEventListener("click",()=>{const m=FOTO.mapa[per];FOLHA=m?{per,...m}:null;folha()});pinta()}
 else{const F=Object.keys(FORMS);let n=0;const gira=async()=>{if(!document.hidden){await ler(n%2&&!ERRO.trk?[...F,"txt","pts"]:[...F,"txt","pts","trk"]);n++;if(pedido&&n===1){await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));await preparaMapa();setTimeout(()=>print(),300)}}setTimeout(gira,60000)};pinta();gira();
+ /* Versão nova no GitHub: o navegador guarda a página por até 10 min. Aqui ela confere sozinha e se recarrega (no máximo 3 vezes por versão). */
+ const VERSAO="685d7e25d9",nova=async()=>{try{if(pedido||!$("aviso").hidden||(per!=="op"&&!document.hidden))return;const r=await fetch("versao.txt",{cache:"no-store"}),n=(await r.text()).trim();if(!r.ok||!/^[0-9a-f]{10}$/.test(n)||n===VERSAO)return;
+  const k="sig2i-versao-"+n,q=+sessionStorage.getItem(k)||0;if(q>2)return;sessionStorage.setItem(k,q+1);await fetch(location.href,{cache:"reload"});location.reload()}catch(e){}};
+ nova();setInterval(nova,120000);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-(OK.eq||0)>60000)ler([...F,"txt","pts","trk"])});setInterval(estado,15000)}
 }
 </script>
