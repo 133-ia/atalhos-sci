@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-tema="escuro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -147,12 +147,12 @@ const FORMS={
  ne:["a95e30da47d844ba883be0f698fb61a8","CreationDate,EditDate,necessidades_das_vitimas,despacho"],
  inf:["173def0e79144422a574d3efbf3074f3","CreationDate,natureza_do_informe"]
 };
-/* Tema: abre claro. A escolha da pessoa fica lembrada. ?tema=claro ou ?tema=escuro força. */
+/* Tema: abre escuro, como o painel. O papel é sempre claro. A escolha da pessoa fica lembrada. ?tema=claro ou ?tema=escuro força. */
 const QS=new URLSearchParams(location.search),raizEl=document.documentElement;
-let tema=QS.get("tema");try{tema=tema||localStorage.getItem("sig2i-tema")}catch(e){}
-if(tema!=="claro"&&tema!=="escuro")tema="claro";
+let tema=QS.get("tema");try{tema=tema||localStorage.getItem("sig2i-tema2")}catch(e){}
+if(tema!=="claro"&&tema!=="escuro")tema="escuro";
 function vesteTema(){raizEl.dataset.tema=tema;document.getElementById("tema").textContent=tema==="escuro"?"Versão clara":"Versão escura"}
-vesteTema();document.getElementById("tema").addEventListener("click",()=>{tema=tema==="escuro"?"claro":"escuro";try{localStorage.setItem("sig2i-tema",tema)}catch(e){}vesteTema()});
+vesteTema();document.getElementById("tema").addEventListener("click",()=>{tema=tema==="escuro"?"claro":"escuro";try{localStorage.setItem("sig2i-tema2",tema)}catch(e){}vesteTema()});
 const D={},OK={},ERRO={};let per="op",exemplo=false;
 const $=i=>document.getElementById(i),H=36e5,DIA=864e5,BR=3*H;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -201,7 +201,7 @@ const leg=a=>`<div class="leg">${a.map(([c,t])=>`<span><i style="background:${c}
 function barras(a,cor="var(--azul)",l="130px"){const m=Math.max(...a.map(x=>x[1]),1);return a.map(([n,q,c])=>`<div class="b" style="--l:${l}"${dica(limpo(n)+"\n"+nf(q))}><span>${esc(limpo(n))}</span><span class="tr"><i style="width:${q/m*82}%;background:${c||cor}"></i><em>${nf(q)}</em></span></div>`).join("")}
 function colunas(a){const m=Math.max(...a.map(x=>x[1]),1);return`<div class="cols">${a.map(([n,q,d])=>`<div${dica(d||n+"\n"+nf(q))}>${q?`<b>${a.length>13?"":nf(q)}</b>`:""}<i style="height:${q/m*82}%"></i></div>`).join("")}</div><div class="eixo">${a.map(([n],i)=>`<span>${a.length>13&&i%3?"":esc(n)}</span>`).join("")}</div>`}
 const mini=a=>`<div class="mini">${a.map(([n,r,c])=>`<div><div class="n">${n}</div><div class="r">${c?`<i style="background:${c}"></i>`:""}${r}</div></div>`).join("")}</div>`;
-const kpi=(n,r,z,ks="eq")=>`<div class="k${z||!tem(ks)?" z":""}"><div class="n">${tem(ks)?n:"–"}</div><div class="r">${r}</div></div>`;
+const kpi=(n,r,z,ks="eq")=>`<div class="k${z||!tem(...[].concat(ks))?" z":""}"><div class="n">${tem(...[].concat(ks))?n:"–"}</div><div class="r">${r}</div></div>`;
 function resposta(a,f){const p=a.filter(f).filter(x=>x.EditDate>x.CreationDate);return p.length?dur(soma(p,x=>x.EditDate-x.CreationDate)/p.length/6e4):"–"}
 const PRI=[["critica","Crítica","var(--critico)"],["alta","Alta","var(--serio)"],["moderada","Moderada","var(--alerta)"],["baixa","Baixa","#8b95a3"]];
 
@@ -219,6 +219,16 @@ const placar=(a,cl)=>`<div class="pl ${cl}">${a.map(([n,r,ok])=>`<div${ok&&n?"":
 const secRecursos=(t,eq,pc,rp,re)=>card("w12",t,"",placar([[pc.length,rp,tem("pc")],[eq.length,re,tem("eq")],...RECURSOS.map(([c,r])=>[soma(eq,e=>e[c]),r,tem("eq")])],"nove"));
 const secResultados=(t,re)=>card("w12",t,re.length?"Soma de "+re.length+(re.length>1?" relatórios":" relatório")+" de período operacional":"Soma dos relatórios de período operacional. Ainda não há relatório neste período",placar(SALVOS.map(([c,r])=>[soma(re,x=>x[c]),r,tem("re")]),"seis"));
 const SALVOS=[["n_mero_de_pessoas_salvas","Pessoas salvas"],["n_mero_de_animais_salvos","Animais salvos"],["corpos_recuperados","Corpos recuperados"],["ajuda_humanitaria","Ajuda humanitária"],["arvores_cortadas","Remoções de risco"],["vistorias_em_locais_de_risco","Vistorias em locais"]];
+/* Ocorrência que a equipe achou no caminho e só registrou no Relatório do Período também conta.
+   Por equipe e período: ações do relatório menos as ocorrências já abertas para ela, para não contar em dobro. */
+function achadas(re,oc){const g=new Map(),ab=new Map(),tipo=SALVOS.map(([c,n])=>[n,soma(re,r=>+r[c]||0)]);
+ oc.forEach(o=>itens(o.equipes_designadas).forEach(e=>{const k=pd(o.CreationDate)+"|"+chave(e);ab.set(k,(ab.get(k)||0)+1)}));
+ re.forEach(r=>{const e=chave(limpo(r.id_da_equipe)||"Sem equipe"),k=pd(r.CreationDate)+"|"+e,x=g.get(k)||{e,n:0};x.n+=soma(SALVOS,([c])=>+r[c]||0);g.set(k,x)});
+ const eq=new Map();let n=0,todas=0;g.forEach((x,k)=>{const q=Math.max(0,x.n-(ab.get(k)||0));n+=q;todas+=x.n;eq.set(x.e,(eq.get(x.e)||0)+q)});
+ return{n,ja:todas-n,tipo:tipo.filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),eq:[...eq].filter(x=>x[1]).sort((a,b)=>b[1]-a[1])}}
+const kpiOc=(oc,ac)=>kpi(nf(oc.length+ac.n),`Ocorrências<br>${tem("oc","re")?(ac.n?nf(ac.n)+" registradas em campo, ":"")+nf(oc.length)+(oc.length===1?" aberta":" abertas")+" no despacho":""}`,!(oc.length+ac.n),["oc","re"]);
+function secAchadas(ac){if(!ac.n)return"";const nota=ac.ja?`. Fora da conta: ${nf(ac.ja)} com ocorrência já aberta para a equipe`:"";
+ return card("w7","Ocorrências registradas em campo","Atendidas no caminho, sem abertura no despacho. Fonte: Relatório do Período"+nota,barras(ac.tipo,"var(--azul)","150px"))+card("w5","Registradas em campo, por equipe","",barras(ac.eq))}
 function secSalvamentos(re){if(!re.length)return"";const m=new Map();re.forEach(r=>{const k=limpo(r.id_da_equipe)||"Sem equipe",x=m.get(k.toUpperCase())||[k,0];x[1]+=(+r.n_mero_de_pessoas_salvas||0)+(+r.n_mero_de_animais_salvos||0);m.set(k.toUpperCase(),x)});const a=[...m.values()].filter(x=>x[1]).sort((p,q)=>q[1]-p[1]);
  return a.length?card("w12","Salvamentos por equipe","Pessoas e animais",barras(a)):""}
 function secPedidos(lo,ne){let s="";const cd=a=>[["Alta","var(--critico)"],["Média","var(--alerta)"],["Baixa","#8b95a3"]].map(([n,c])=>[n,a.filter(x=>x.nivel_de_prioridade===n).length,c]).filter(x=>x[1]);
@@ -253,9 +263,10 @@ function operacao(){const f=k=>v(k).filter(x=>noPer(x.CreationDate)),ls=linhas()
  const oc=f("oc"),re=f("re"),tr=f("tr"),se=f("se"),lo=f("lo"),ne=f("ne"),inf=f("inf"),p=v("pts").filter(x=>per==="op"||pd(x.t)===per);
  const quando=per==="op"?"desde o início da operação":`no período de ${dm(pdIni(per))}, das 7h às 7h`;
  const semRastro=!tem("trk","pc")?[]:at.filter(e=>!es.some(x=>x.eq===chave(e.nome_da_equipe))).map(e=>e.nome_da_equipe.trim());
+ const ac=achadas(re,oc);
  const soViagem=!area.length&&via>0;
  let h=`<div class="capa"><section class="heroi">${heroi(km,via)}${!tem("trk","pc","eq")?"<p>Aguardando os trajetos do CalTopo.</p>":soViagem?`<p>Equipes em deslocamento ${quando}</p>`:""}</section>
- <div class="kpis">${kpi(dur(soma(area,e=>e.min)),"Tempo em campo, soma das equipes",!area.length,"trk")}${kpi(oc.length,"Ocorrências",!oc.length,"oc")}</div></div><div class="grade" style="margin-top:12px">`;
+ <div class="kpis">${kpi(dur(soma(area,e=>e.min)),"Tempo em campo, soma das equipes",!area.length,"trk")}${kpiOc(oc,ac)}</div></div><div class="grade" style="margin-top:12px">`;
  h+=secRecursos("Recursos em operação agora",emOp(),v("pc").filter(p=>p.status_do_posto_de_comando==="Ativo"),"Postos de Comando","Equipes operando")+secResultados("Resultados da operação",re);
  if(area.length){const m=Math.max(...area.map(e=>e.km));
   h+=card("w5 w12p","Distância por equipe, em km","Na área da operação",area.map(e=>`<div class="b" style="--l:112px"${dica(`${e.nome}\n${nf(e.km,1)} km no total\n${nf(e.dv,1)} km devagar\n${nf(e.km-e.dv,1)} km mais rápido`)}><span>${esc(e.nome)}</span><span class="tr"><i style="width:${e.dv/m*76}%;background:var(--ouro)"></i><i style="width:${(e.km-e.dv)/m*76}%;background:var(--azul)"></i><em>${nf(e.km,1)}</em></span></div>`).join("")+leg([["var(--ouro)","até 8 km/h: a pé ou barco lento"],["var(--azul)","acima disso: viatura ou motor"]]));
@@ -265,19 +276,19 @@ function operacao(){const f=k=>v(k).filter(x=>noPer(x.CreationDate)),ls=linhas()
  const nd='<span class="nd">–</span>';
  h+=card(tab.length>18?"w12 longo":"w12","Equipes em números",semRastro.length?"Sem trajeto no CalTopo: "+esc(semRastro.join(", ")):"",`<div class="scroll"><table class="t"><thead><tr><th>Equipe</th><th>Km na área</th><th>Em campo</th><th>Em movimento</th><th>Máx. km/h</th><th>Km de deslocamento</th><th>Operadores</th><th>Viaturas</th><th>Barcos</th><th>Último registro</th></tr></thead><tbody>${tab.map(({c,x})=>`<tr><td>${esc((c?c.nome_da_equipe:x.nome).trim())}${c?"":' <span class="nd">(fora do cadastro)</span>'}</td><td>${x&&x.km>=.05?nf(x.km,1):nd}</td><td>${x&&x.min>=1?dur(x.min):nd}</td><td>${x&&x.min>=1?Math.round(x.mov/x.min*100)+"%":nd}</td><td>${x&&x.vm?nf(x.vm):nd}</td><td>${x&&x.via>=1?kmf(x.via):nd}</td><td>${c?nf(c.operadores):nd}</td><td>${c?nf(c.viaturas):nd}</td><td>${c?nf((+c.embarcacoes_a_motor||0)+(+c.embarcacoes_a_remo||0)):nd}</td><td>${x?dm(x.fim)+" "+hora(x.fim):nd}</td></tr>`).join("")}</tbody></table></div>`);
  if(per==="op"){const m=new Map();linhas().forEach(l=>{const x=m.get(pd(l.t))||[0,0];x[l.area?0:1]+=l.km;m.set(pd(l.t),x)});const a=[...m].sort((p,q)=>p[0]-q[0]).filter(x=>x[1][0]+x[1][1]>=1);if(a.filter(x=>x[1][0]>=1).length>1)h+=card("w12","Km na área por período","",colunas(a.filter(x=>x[1][0]>=1).map(([k,x])=>[dm(pdIni(k)),Math.round(x[0])])))}
- h+=secOcorrencias(oc)+secSalvamentos(re)+secPedidos(lo,ne)+secTriagem(tr)+secSetores(se)+secMapa(p);
+ h+=secOcorrencias(oc)+secAchadas(ac)+secSalvamentos(re)+secPedidos(lo,ne)+secTriagem(tr)+secSetores(se)+secMapa(p);
  if(inf.length)h+=card("","Informes de inteligência","",mini([[nf(inf.length),"Informes"],[nf(inf.filter(x=>x.natureza_do_informe==="Crítico").length),"Críticos","var(--critico)"]]));
  h+="</div>";
- const vz=[["Ocorrências",oc,"oc"],["Triagem",tr,"tr"],["Setores",se,"se"],["Pedidos de logística",lo,"lo"],["Necessidades",ne,"ne"],["Informes",inf,"inf"]].filter(x=>tem(x[2])&&!x[1].length).map(x=>x[0]);
+ const vz=[["Ocorrências abertas no despacho",oc,"oc"],["Triagem",tr,"tr"],["Setores",se,"se"],["Pedidos de logística",lo,"lo"],["Necessidades",ne,"ne"],["Informes",inf,"inf"]].filter(x=>tem(x[2])&&!x[1].length).map(x=>x[0]);
  if(vz.length)h+=`<div class="vazio" style="margin-top:12px"><b>Ainda sem registro neste período:</b> ${vz.join(", ")}.<span class="nao"> Os gráficos aparecem sozinhos quando o primeiro formulário for enviado.</span></div>`;
  return h+como()}
-function historico(){const eq=v("eq"),re=v("re"),pc=v("pc").filter(p=>p.municipio_do_evento),inf=v("inf"),oc=v("oc");
+function historico(){const eq=v("eq"),re=v("re"),pc=v("pc").filter(p=>p.municipio_do_evento),inf=v("inf"),oc=v("oc"),ac=achadas(re,oc);
  const mk=t=>loc(t).getUTCFullYear()*12+loc(t).getUTCMonth(),nm=k=>dois(k%12+1)+"/"+String(Math.floor(k/12)).slice(2);
  const mes=a=>{if(!a.length)return[];const m=new Map();a.forEach(x=>m.set(mk(x.CreationDate),(m.get(mk(x.CreationDate))||0)+1));const ks=[...m.keys()],o=[];for(let k=Math.min(...ks);k<=Math.max(...ks);k++)o.push([nm(k),m.get(k)||0]);return o.slice(-12)};
  const pri=eq.length?dm(eq[0].CreationDate)+"/"+loc(eq[0].CreationDate).getUTCFullYear():"";
- return`<div class="capa"><section class="heroi"><div class="n">${tem("eq")?eq.length:"–"}</div><h2>equipes empregadas no SIG2I</h2><p>Todos os cadastros desde ${pri}. A mesma equipe conta de novo a cada operação.</p></section><div class="kpis">${kpi(oc.length,"Ocorrências",!oc.length,"oc")}${kpi(inf.length,"Informes",0,"inf")}</div></div><div class="grade" style="margin-top:12px">`+secRecursos("Recursos empregados",eq,pc,"Postos de Comando","Equipes")+secResultados("Resultados",re)+
+ return`<div class="capa"><section class="heroi"><div class="n">${tem("eq")?eq.length:"–"}</div><h2>equipes empregadas no SIG2I</h2><p>Todos os cadastros desde ${pri}. A mesma equipe conta de novo a cada operação.</p></section><div class="kpis">${kpiOc(oc,ac)}${kpi(inf.length,"Informes",0,"inf")}</div></div><div class="grade" style="margin-top:12px">`+secRecursos("Recursos empregados",eq,pc,"Postos de Comando","Equipes")+secResultados("Resultados",re)+
  card("w7","Equipes cadastradas por mês","",colunas(mes(eq)))+card("w5","Postos de Comando abertos","",`<table class="t"><thead><tr><th>Local</th><th>Abertura</th><th>Situação</th></tr></thead><tbody>${[...pc].reverse().slice(0,8).map(p=>`<tr><td>${esc(p.municipio_do_evento)}</td><td>${dm(p.CreationDate)}</td><td>${esc(p.status_do_posto_de_comando)}</td></tr>`).join("")}</tbody></table>`)+secSalvamentos(re)+secOcorrencias(oc)+(inf.length?card("w12","Informes de inteligência por mês",nf(inf.filter(x=>x.natureza_do_informe==="Crítico").length)+" críticos de "+inf.length,colunas(mes(inf))):"")+"</div>"+`<div class="nao">${como()}</div>`}
-const como=()=>`<details style="margin-top:12px"><summary>Como os números são calculados</summary><ul><li>Distância: soma dos trajetos gravados no CalTopo. Tremidas de GPS menores que 10 m e saltos impossíveis não contam.</li><li>Na área: até ${RAIO} km do Posto de Comando ativo. Mais longe que isso é deslocamento até a operação.</li><li>Trajeto com nome de pessoa entra na equipe dela, pela relação nominal do cadastro. Se o sobrenome existe em duas equipes, o trajeto fica separado até alguém conferir.</li><li>Duas pessoas da mesma equipe em lugares diferentes somam os km das duas. Se andam juntas, o trecho conta uma vez só. As horas também.</li><li>Tempo em campo: horas com o rastreio ligado. Se o celular parou de gravar, a hora não aparece.</li><li>Tempo até concluir a ocorrência: do envio do formulário até a última alteração nele, então é aproximado.</li></ul></details>`;
+const como=()=>`<details style="margin-top:12px"><summary>Como os números são calculados</summary><ul><li>Distância: soma dos trajetos gravados no CalTopo. Tremidas de GPS menores que 10 m e saltos impossíveis não contam.</li><li>Na área: até ${RAIO} km do Posto de Comando ativo. Mais longe que isso é deslocamento até a operação.</li><li>Trajeto com nome de pessoa entra na equipe dela, pela relação nominal do cadastro. Se o sobrenome existe em duas equipes, o trajeto fica separado até alguém conferir.</li><li>Duas pessoas da mesma equipe em lugares diferentes somam os km das duas. Se andam juntas, o trecho conta uma vez só. As horas também.</li><li>Tempo em campo: horas com o rastreio ligado. Se o celular parou de gravar, a hora não aparece.</li><li>Ocorrências: as abertas no despacho mais as ações do Relatório do Período (cada pessoa, animal, ajuda, remoção ou vistoria vale uma), descontando as já abertas para a mesma equipe no período.</li>${v("oc").length?`<li>Tempo até concluir a ocorrência: do envio do formulário até a última alteração nele, então é aproximado.</li>`:""}</ul></details>`;
 function estado(){if(window.FOTO){$("estado").textContent=`Foto dos dados de ${dm(FOTO.t)}, ${hora(FOTO.t)}`;return}
  const g=(n,ks)=>{const e=ks.some(k=>ERRO[k]),t=Math.min(...ks.map(k=>OK[k]||0));return e?`<b>${n} sem resposta${t?" desde "+hora(t):""}</b>`:t?`${n} ${hora(t)}`:`${n} carregando…`};
  $("estado").innerHTML="Atualizado em "+dm(Date.now())+"/"+loc(Date.now()).getUTCFullYear()+": "+g("formulários",Object.keys(FORMS))+" · "+g("CalTopo",["trk","pts"])}
