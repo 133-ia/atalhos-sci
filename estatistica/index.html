@@ -136,6 +136,7 @@ details{color:var(--sub);font-size:14px}summary{cursor:pointer;min-height:32px;p
 {
 "use strict";
 /* ===== Ajustes por operação ===== */
+const VERSAO="ccf715c4e8";                    // preenchida ao gerar a página
 const INICIO=Date.UTC(2026,11,27,3);          // 27/12/2026 00:00 de Brasília, igual aos contadores da aba Comando
 const VIRA=7;                                 // o período operacional vira às 7h
 const RAIO=20;                                // km em volta do Posto de Comando ativo = "na área"; fora disso é deslocamento
@@ -409,7 +410,7 @@ async function pdfDaPrevia(){          // só na prévia: entrega o PDF já pron
 function avisa(t){$("aviso").textContent=t;$("aviso").hidden=false}
 $("imp").addEventListener("click",async()=>{if(window.FOTO)return pdfDaPrevia();
  if(self===top){const b=$("imp");b.disabled=true;await preparaMapa();b.disabled=false;return print()}
- const w=window.open(location.pathname+"?imprimir="+per,"_blank");if(!w)avisa("O navegador bloqueou a nova aba. Libere pop-ups para este site e toque de novo.")});
+ const w=window.open(location.pathname+"?imprimir="+per+"&v="+VERSAO,"_blank");if(!w)avisa("O navegador bloqueou a nova aba. Libere pop-ups para este site e toque de novo.")});
 const pedido=QS.get("imprimir");
 if(pedido)per=/^\d+$/.test(pedido)?+pedido:pedido==="hist"?"hist":"op";
 const dk=$("dica");let alvo=null;
@@ -418,7 +419,7 @@ function mostra(e){const t=e.target.closest?.("[data-d]");if(t===alvo&&t)return;
 if(window.FOTO){Object.assign(D,FOTO);if(FOTO.mapa)$("per").addEventListener("click",()=>{const m=FOTO.mapa[per];FOLHA=m?{per,...m}:null;folha()});pinta()}
 else{const F=Object.keys(FORMS);let n=0;const gira=async()=>{if(!document.hidden){await ler(n%2&&!ERRO.trk?[...F,"txt","pts"]:[...F,"txt","pts","trk"]);n++;if(pedido&&n===1){await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));await preparaMapa();setTimeout(()=>print(),300)}}setTimeout(gira,60000)};pinta();gira();
  /* Versão nova no GitHub: o navegador guarda a página por até 10 min. Aqui ela confere sozinha e se recarrega (no máximo 3 vezes por versão). */
- const VERSAO="685d7e25d9",nova=async()=>{try{if(pedido||!$("aviso").hidden||(per!=="op"&&!document.hidden))return;const r=await fetch("versao.txt",{cache:"no-store"}),n=(await r.text()).trim();if(!r.ok||!/^[0-9a-f]{10}$/.test(n)||n===VERSAO)return;
+ const nova=async()=>{try{if(pedido||!$("aviso").hidden||(per!=="op"&&!document.hidden))return;const r=await fetch("versao.txt",{cache:"no-store"}),n=(await r.text()).trim();if(!r.ok||!/^[0-9a-f]{10}$/.test(n)||n===VERSAO)return;
   const k="sig2i-versao-"+n,q=+sessionStorage.getItem(k)||0;if(q>2)return;sessionStorage.setItem(k,q+1);await fetch(location.href,{cache:"reload"});location.reload()}catch(e){}};
  nova();setInterval(nova,120000);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-(OK.eq||0)>60000)ler([...F,"txt","pts","trk"])});setInterval(estado,15000)}
