@@ -33,7 +33,7 @@ button,.imp{font:inherit;color:inherit;cursor:pointer}
 #estado{font-size:14px;color:var(--sub);flex:1}#estado b{color:var(--critico)}
 #aviso{background:var(--cx);border:1px solid var(--linha);border-radius:6px;padding:10px 14px;font-size:15px}
 .ex{margin-bottom:12px;background:#ffd84d;color:#111;font-weight:800;padding:10px 16px;border-radius:6px;text-align:center}
-.capa{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:12px}
+.capa{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
 .heroi{background:var(--verm);color:#fff;border-radius:8px;padding:22px 24px;display:flex;flex-direction:column;justify-content:center}
 .heroi .n{font-size:clamp(48px,7vw,92px);font-weight:700;line-height:1}
 .heroi h2{font-size:clamp(20px,2vw,26px);line-height:1.2;margin-top:6px;color:#fff}
@@ -41,7 +41,8 @@ button,.imp{font:inherit;color:inherit;cursor:pointer}
 .dois{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.dois>div+div{border-left:1px solid #ffffff80;padding-left:20px}.dois>div:first-child{padding-right:12px}
 .dois .n{font-size:clamp(40px,4.7vw,70px);white-space:nowrap}.dois h2{font-size:clamp(16px,1.5vw,20px)}
 .heroi p{margin-top:12px;font-size:15px}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kpis .k{display:flex;flex-direction:column;justify-content:center}
+.pl{display:grid;gap:14px 0}.pl.nove{grid-template-columns:repeat(9,minmax(0,1fr))}.pl.seis{grid-template-columns:repeat(6,minmax(0,1fr))}.pl>div{padding:0 10px;border-left:1px solid var(--linha)}.pl .n{font-size:clamp(28px,2.8vw,40px);font-weight:700;line-height:1.1;color:var(--marinho)}.pl .r{font-size:14px;color:var(--sub);line-height:1.25}.pl .z .n{color:#8a909b}
 .k{background:var(--card);border:1px solid var(--linha);border-radius:8px;padding:14px 16px}
 .k .n{font-size:clamp(28px,3vw,40px);font-weight:700;line-height:1.1;color:var(--marinho)}.k .r{font-size:14px;color:var(--sub);line-height:1.25}
 .k.z .n{color:#8a909b}
@@ -79,7 +80,7 @@ button,.imp{font:inherit;color:inherit;cursor:pointer}
 #folha{display:none}
 .imp:disabled{opacity:.6}
 details{color:var(--sub);font-size:14px}summary{cursor:pointer;min-height:32px;padding:6px 0}details li{margin:4px 0}
-@media screen and (max-width:1000px){.capa{grid-template-columns:minmax(0,1fr)}.c,.c.w7,.c.w5,.c.w4,.c.w3{grid-column:span 12}}
+@media screen and (max-width:1000px){.pl.nove,.pl.seis{grid-template-columns:repeat(3,minmax(0,1fr))}.capa{grid-template-columns:minmax(0,1fr)}.c,.c.w7,.c.w5,.c.w4,.c.w3{grid-column:span 12}}
 @media screen and (max-width:600px){main{padding:12px 12px 32px}.cab>div{grid-template-columns:58px minmax(0,1fr) 58px;gap:8px;padding:12px}.cab img{height:62px}.cab .aod,#ident{font-size:13px}.acoes>div{flex-wrap:wrap;padding:8px 12px}#estado{flex:none;width:100%;order:3;font-size:13px}.acoes button{flex:1;padding:0 10px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.heroi .n{font-size:64px}.heroi{padding:18px}.dois .n{font-size:40px}.dois>div+div{padding-left:14px}.c{padding:14px}.b{--l:104px!important}.t:not(.txt) td:first-child,.t:not(.txt) th:first-child{white-space:normal;width:104px;min-width:104px;max-width:104px;overflow-wrap:anywhere;font-size:14px;line-height:1.25}.t:not(.txt) .nd{font-weight:400}.t td,.t th{padding-inline:8px}}
 /* ===== Papel: A4 em pé, tinta só onde informa ===== */
 @page{size:A4 portrait;margin:11mm 12mm 15mm;@bottom-left{content:"SIG2I · AODC · CBMRS";font:8pt system-ui,sans-serif;color:#555c68}@bottom-right{content:"Página " counter(page) " de " counter(pages);font:8pt system-ui,sans-serif;color:#555c68}}
@@ -93,6 +94,7 @@ details{color:var(--sub);font-size:14px}summary{cursor:pointer;min-height:32px;p
  #estado{text-align:right;font-size:8pt;margin-bottom:5px}
  .capa,.grade,.kpis{gap:7px}.heroi{padding:10px 14px}.heroi .n{font-size:34pt}.heroi h2{font-size:12pt}.dois .n{font-size:25pt}.dois h2{font-size:9.5pt}.dois>div+div{padding-left:10px}.dois>div:first-child{padding-right:8px}.heroi p{font-size:8.5pt;margin-top:4px}
  .k{padding:7px 9px}.k .n{font-size:16pt}.k .r,.mini .r,.sub,.leg{font-size:8pt}.mini .n{font-size:14pt;white-space:nowrap}.mini{gap:8px;grid-template-columns:repeat(auto-fit,minmax(56px,1fr))}
+ .pl .n{font-size:16pt}.pl .r{font-size:7.8pt}.pl>div{padding:0 6px}
  h2{font-size:10.5pt;break-after:avoid}.c{padding:9px 11px}.corpo{margin-top:7px}
  .c,.heroi,.k,.vazio,.t tr,.b{break-inside:avoid}.c.longo{break-inside:auto}.t thead{display:table-header-group}
  .c.w5,.c.w7,.c.w3{grid-column:span 6}.c.w4{grid-column:span 12}.c.w12p{grid-column:span 12!important}
@@ -135,7 +137,7 @@ const PONTE="https://script.google.com/macros/s/AKfycbxcO-QyHJ_D_TEjOc8RakqI6jyl
 const BASE="https://services3.arcgis.com/txu3Aw836B0Ze9Ef/arcgis/rest/services/survey123_";
 /* Só campos de contagem. Nomes, telefones e textos livres dos formulários nunca são pedidos. */
 const FORMS={
- eq:["3141d14430f0413386749238191055b6","CreationDate,status_da_equipe,nome_da_equipe,operadores,viaturas,embarcacoes_a_motor,embarcacoes_a_remo,drones,caes"],
+ eq:["3141d14430f0413386749238191055b6","CreationDate,status_da_equipe,nome_da_equipe,operadores,viaturas,embarcacoes_a_motor,embarcacoes_a_remo,drones,caes,helicopteros"],
  pc:["f5986eb3e977473ea4e5e7954e83f622","CreationDate,status_do_posto_de_comando,municipio_do_evento",true],
  oc:["97f91d65367d4db6ba21eaf33c2c79c9","CreationDate,EditDate,status_do_evento,natureza_da_oc,categoria_de_prioridade,equipes_designadas"],
  re:["fbcd1deb935b4947b68d1fff6cd775ad","CreationDate,id_da_equipe,n_mero_de_pessoas_salvas,n_mero_de_animais_salvos,corpos_recuperados,ajuda_humanitaria,arvores_cortadas,vistorias_em_locais_de_risco"],
@@ -210,9 +212,15 @@ function secOcorrencias(oc){if(!oc.length)return"";const st=new Map(conta(oc,o=>
  card("w3","Por prioridade","",barras(PRI.filter(p=>pr.get(p[0])).map(p=>[p[1],pr.get(p[0]),p[2]]),"","84px"))+
  card("w4","Em que hora do dia chegam","",colunas(hh.map((q,i)=>[i+"h",q])))+
  (eq.length?card("w12","Ocorrências por equipe","Cada equipe designada conta uma vez por ocorrência",barras(eq)):"")}
-const SALVOS=[["n_mero_de_pessoas_salvas","Pessoas salvas"],["n_mero_de_animais_salvos","Animais salvos"],["corpos_recuperados","Corpos recuperados"],["ajuda_humanitaria","Ajuda humanitária"],["arvores_cortadas","Remoções de risco"],["vistorias_em_locais_de_risco","Vistorias"]];
-function secResultados(re){if(!re.length)return"";const m=new Map();re.forEach(r=>{const k=limpo(r.id_da_equipe)||"Sem equipe",x=m.get(k.toUpperCase())||[k,0];x[1]+=(+r.n_mero_de_pessoas_salvas||0)+(+r.n_mero_de_animais_salvos||0);m.set(k.toUpperCase(),x)});const a=[...m.values()].filter(x=>x[1]).sort((p,q)=>q[1]-p[1]);
- return card(a.length?"w7":"w12","Resultados","Dos relatórios de período operacional: "+re.length,mini(SALVOS.map(([c,t])=>[nf(soma(re,r=>r[c])),t])))+(a.length?card("w5","Salvamentos por equipe","Pessoas e animais",barras(a)):"")}
+/* Os mesmos contadores da aba Comando: mesmos campos, mesma ordem e mesma regra de contagem */
+const emOp=()=>v("eq").filter(e=>e.status_da_equipe==="Disponível"||e.status_da_equipe==="Designado");
+const RECURSOS=[["operadores","Operadores"],["viaturas","Viaturas"],["embarcacoes_a_motor","Embarcações a motor"],["embarcacoes_a_remo","Embarcações a remo"],["caes","Binômios"],["drones","Drones"],["helicopteros","Aeronaves"]];
+const placar=(a,cl)=>`<div class="pl ${cl}">${a.map(([n,r,ok])=>`<div${ok&&n?"":' class="z"'}><div class="n">${ok?nf(n):"–"}</div><div class="r">${r}</div></div>`).join("")}</div>`;
+const secRecursos=(t,eq,pc,rp,re)=>card("w12",t,"",placar([[pc.length,rp,tem("pc")],[eq.length,re,tem("eq")],...RECURSOS.map(([c,r])=>[soma(eq,e=>e[c]),r,tem("eq")])],"nove"));
+const secResultados=(t,re)=>card("w12",t,re.length?"Soma de "+re.length+(re.length>1?" relatórios":" relatório")+" de período operacional":"Soma dos relatórios de período operacional. Ainda não há relatório neste período",placar(SALVOS.map(([c,r])=>[soma(re,x=>x[c]),r,tem("re")]),"seis"));
+const SALVOS=[["n_mero_de_pessoas_salvas","Pessoas salvas"],["n_mero_de_animais_salvos","Animais salvos"],["corpos_recuperados","Corpos recuperados"],["ajuda_humanitaria","Ajuda humanitária"],["arvores_cortadas","Remoções de risco"],["vistorias_em_locais_de_risco","Vistorias em locais"]];
+function secSalvamentos(re){if(!re.length)return"";const m=new Map();re.forEach(r=>{const k=limpo(r.id_da_equipe)||"Sem equipe",x=m.get(k.toUpperCase())||[k,0];x[1]+=(+r.n_mero_de_pessoas_salvas||0)+(+r.n_mero_de_animais_salvos||0);m.set(k.toUpperCase(),x)});const a=[...m.values()].filter(x=>x[1]).sort((p,q)=>q[1]-p[1]);
+ return a.length?card("w12","Salvamentos por equipe","Pessoas e animais",barras(a)):""}
 function secPedidos(lo,ne){let s="";const cd=a=>[["Alta","var(--critico)"],["Média","var(--alerta)"],["Baixa","#8b95a3"]].map(([n,c])=>[n,a.filter(x=>x.nivel_de_prioridade===n).length,c]).filter(x=>x[1]);
  if(lo.length){const r=x=>x.status_da_solicita_o&&x.status_da_solicita_o!=="Pendente";s+=card("","Pedidos de logística","",mini([[nf(lo.length),"Pedidos"],[nf(lo.filter(x=>!r(x)).length),"Pendentes"],[nf(lo.filter(x=>x.status_da_solicita_o==="Resolvido").length),"Resolvidos"]])+(lo.length>2?`<div style="margin-top:14px">${barras(conta(lo,x=>itens(x.natureza_da_solicitacao)).slice(0,6),"var(--azul)","150px")}</div>`:""))}
  if(ne.length)s+=card("","Necessidades humanitárias","",mini([[nf(ne.length),"Registros"],[nf(ne.filter(x=>x.despacho==="Resolvido").length),"Resolvidas"]]));return s}
@@ -245,30 +253,30 @@ function operacao(){const f=k=>v(k).filter(x=>noPer(x.CreationDate)),ls=linhas()
  const oc=f("oc"),re=f("re"),tr=f("tr"),se=f("se"),lo=f("lo"),ne=f("ne"),inf=f("inf"),p=v("pts").filter(x=>per==="op"||pd(x.t)===per);
  const quando=per==="op"?"desde o início da operação":`no período de ${dm(pdIni(per))}, das 7h às 7h`;
  const semRastro=!tem("trk","pc")?[]:at.filter(e=>!es.some(x=>x.eq===chave(e.nome_da_equipe))).map(e=>e.nome_da_equipe.trim());
- const sal=soma(re,r=>r.n_mero_de_pessoas_salvas),ani=soma(re,r=>r.n_mero_de_animais_salvos);
  const soViagem=!area.length&&via>0;
  let h=`<div class="capa"><section class="heroi">${heroi(km,via)}${!tem("trk","pc","eq")?"<p>Aguardando os trajetos do CalTopo.</p>":soViagem?`<p>Equipes em deslocamento ${quando}</p>`:""}</section>
- <div class="kpis">${kpi(at.length,"Equipes em operação agora")}${kpi(nf(soma(at,e=>e.operadores)),"Operadores")}${kpi(nf(soma(at,e=>e.viaturas)),"Viaturas")}${kpi(nf(soma(at,e=>(+e.embarcacoes_a_motor||0)+(+e.embarcacoes_a_remo||0))),"Embarcações")}${kpi(dur(soma(area,e=>e.min)),"Tempo em campo, soma das equipes",!area.length,"trk")}${kpi(oc.length,"Ocorrências",!oc.length,"oc")}${kpi(sal,"Pessoas salvas",!sal,"re")}${kpi(ani,"Animais salvos",!ani,"re")}</div></div><div class="grade" style="margin-top:12px">`;
+ <div class="kpis">${kpi(dur(soma(area,e=>e.min)),"Tempo em campo, soma das equipes",!area.length,"trk")}${kpi(oc.length,"Ocorrências",!oc.length,"oc")}</div></div><div class="grade" style="margin-top:12px">`;
+ h+=secRecursos("Recursos em operação agora",emOp(),v("pc").filter(p=>p.status_do_posto_de_comando==="Ativo"),"Postos de Comando","Equipes operando")+secResultados("Resultados da operação",re);
  if(area.length){const m=Math.max(...area.map(e=>e.km));
   h+=card("w5 w12p","Distância por equipe, em km","Na área da operação",area.map(e=>`<div class="b" style="--l:112px"${dica(`${e.nome}\n${nf(e.km,1)} km no total\n${nf(e.dv,1)} km devagar\n${nf(e.km-e.dv,1)} km mais rápido`)}><span>${esc(e.nome)}</span><span class="tr"><i style="width:${e.dv/m*76}%;background:var(--ouro)"></i><i style="width:${(e.km-e.dv)/m*76}%;background:var(--azul)"></i><em>${nf(e.km,1)}</em></span></div>`).join("")+leg([["var(--ouro)","até 8 km/h: a pé ou barco lento"],["var(--azul)","acima disso: viatura ou motor"]]));
   const k=per==="op"?Math.max(...ls.filter(l=>l.area&&l.km>0).map(l=>pd(l.t))):per;
   h+=card("w7 w12p","Quem esteve em campo, hora a hora",`Período de ${dm(pdIni(k))}, das 7h às 7h. Do tom mais fraco ao mais forte: menos a mais km na hora`,calor(area.filter(e=>[...e.hs.keys()].some(x=>pd(x*H)===k)),k))}
  const tab=[...at.map(e=>({c:e,x:es.find(x=>x.eq===chave(e.nome_da_equipe))})),...es.filter(e=>!e.cad&&(e.km>=.05||e.via>=1)).map(x=>({x}))].sort((a,b)=>(b.x?.km||0)-(a.x?.km||0)||(b.x?.via||0)-(a.x?.via||0));
  const nd='<span class="nd">–</span>';
- h+=card("w12 longo","Equipes em números",semRastro.length?"Sem trajeto no CalTopo: "+esc(semRastro.join(", ")):"",`<div class="scroll"><table class="t"><thead><tr><th>Equipe</th><th>Km na área</th><th>Em campo</th><th>Em movimento</th><th>Máx. km/h</th><th>Km de deslocamento</th><th>Operadores</th><th>Viaturas</th><th>Barcos</th><th>Último registro</th></tr></thead><tbody>${tab.map(({c,x})=>`<tr><td>${esc((c?c.nome_da_equipe:x.nome).trim())}${c?"":' <span class="nd">(fora do cadastro)</span>'}</td><td>${x&&x.km>=.05?nf(x.km,1):nd}</td><td>${x&&x.min>=1?dur(x.min):nd}</td><td>${x&&x.min>=1?Math.round(x.mov/x.min*100)+"%":nd}</td><td>${x&&x.vm?nf(x.vm):nd}</td><td>${x&&x.via>=1?kmf(x.via):nd}</td><td>${c?nf(c.operadores):nd}</td><td>${c?nf(c.viaturas):nd}</td><td>${c?nf((+c.embarcacoes_a_motor||0)+(+c.embarcacoes_a_remo||0)):nd}</td><td>${x?dm(x.fim)+" "+hora(x.fim):nd}</td></tr>`).join("")}</tbody></table></div>`);
+ h+=card(tab.length>18?"w12 longo":"w12","Equipes em números",semRastro.length?"Sem trajeto no CalTopo: "+esc(semRastro.join(", ")):"",`<div class="scroll"><table class="t"><thead><tr><th>Equipe</th><th>Km na área</th><th>Em campo</th><th>Em movimento</th><th>Máx. km/h</th><th>Km de deslocamento</th><th>Operadores</th><th>Viaturas</th><th>Barcos</th><th>Último registro</th></tr></thead><tbody>${tab.map(({c,x})=>`<tr><td>${esc((c?c.nome_da_equipe:x.nome).trim())}${c?"":' <span class="nd">(fora do cadastro)</span>'}</td><td>${x&&x.km>=.05?nf(x.km,1):nd}</td><td>${x&&x.min>=1?dur(x.min):nd}</td><td>${x&&x.min>=1?Math.round(x.mov/x.min*100)+"%":nd}</td><td>${x&&x.vm?nf(x.vm):nd}</td><td>${x&&x.via>=1?kmf(x.via):nd}</td><td>${c?nf(c.operadores):nd}</td><td>${c?nf(c.viaturas):nd}</td><td>${c?nf((+c.embarcacoes_a_motor||0)+(+c.embarcacoes_a_remo||0)):nd}</td><td>${x?dm(x.fim)+" "+hora(x.fim):nd}</td></tr>`).join("")}</tbody></table></div>`);
  if(per==="op"){const m=new Map();linhas().forEach(l=>{const x=m.get(pd(l.t))||[0,0];x[l.area?0:1]+=l.km;m.set(pd(l.t),x)});const a=[...m].sort((p,q)=>p[0]-q[0]).filter(x=>x[1][0]+x[1][1]>=1);if(a.filter(x=>x[1][0]>=1).length>1)h+=card("w12","Km na área por período","",colunas(a.filter(x=>x[1][0]>=1).map(([k,x])=>[dm(pdIni(k)),Math.round(x[0])])))}
- h+=secOcorrencias(oc)+secResultados(re)+secPedidos(lo,ne)+secTriagem(tr)+secSetores(se)+secMapa(p);
+ h+=secOcorrencias(oc)+secSalvamentos(re)+secPedidos(lo,ne)+secTriagem(tr)+secSetores(se)+secMapa(p);
  if(inf.length)h+=card("","Informes de inteligência","",mini([[nf(inf.length),"Informes"],[nf(inf.filter(x=>x.natureza_do_informe==="Crítico").length),"Críticos","var(--critico)"]]));
  h+="</div>";
- const vz=[["Ocorrências",oc,"oc"],["Relatórios do período",re,"re"],["Triagem",tr,"tr"],["Setores",se,"se"],["Pedidos de logística",lo,"lo"],["Necessidades",ne,"ne"],["Informes",inf,"inf"]].filter(x=>tem(x[2])&&!x[1].length).map(x=>x[0]);
+ const vz=[["Ocorrências",oc,"oc"],["Triagem",tr,"tr"],["Setores",se,"se"],["Pedidos de logística",lo,"lo"],["Necessidades",ne,"ne"],["Informes",inf,"inf"]].filter(x=>tem(x[2])&&!x[1].length).map(x=>x[0]);
  if(vz.length)h+=`<div class="vazio" style="margin-top:12px"><b>Ainda sem registro neste período:</b> ${vz.join(", ")}.<span class="nao"> Os gráficos aparecem sozinhos quando o primeiro formulário for enviado.</span></div>`;
  return h+como()}
 function historico(){const eq=v("eq"),re=v("re"),pc=v("pc").filter(p=>p.municipio_do_evento),inf=v("inf"),oc=v("oc");
  const mk=t=>loc(t).getUTCFullYear()*12+loc(t).getUTCMonth(),nm=k=>dois(k%12+1)+"/"+String(Math.floor(k/12)).slice(2);
  const mes=a=>{if(!a.length)return[];const m=new Map();a.forEach(x=>m.set(mk(x.CreationDate),(m.get(mk(x.CreationDate))||0)+1));const ks=[...m.keys()],o=[];for(let k=Math.min(...ks);k<=Math.max(...ks);k++)o.push([nm(k),m.get(k)||0]);return o.slice(-12)};
  const pri=eq.length?dm(eq[0].CreationDate)+"/"+loc(eq[0].CreationDate).getUTCFullYear():"";
- return`<div class="capa"><section class="heroi"><div class="n">${tem("eq")?eq.length:"–"}</div><h2>equipes empregadas no SIG2I</h2><p>Todos os cadastros desde ${pri}. A mesma equipe conta de novo a cada operação.</p></section><div class="kpis">${kpi(nf(soma(eq,e=>e.operadores)),"Operadores empregados")}${kpi(nf(soma(eq,e=>e.viaturas)),"Viaturas")}${kpi(nf(soma(eq,e=>(+e.embarcacoes_a_motor||0)+(+e.embarcacoes_a_remo||0))),"Embarcações")}${kpi(nf(soma(eq,e=>e.drones)),"Drones")}${kpi(nf(soma(re,r=>r.n_mero_de_pessoas_salvas)),"Pessoas salvas",0,"re")}${kpi(nf(soma(re,r=>r.n_mero_de_animais_salvos)),"Animais salvos",0,"re")}${kpi(oc.length,"Ocorrências",!oc.length,"oc")}${kpi(inf.length,"Informes",0,"inf")}</div></div><div class="grade" style="margin-top:12px">`+
- card("w7","Equipes cadastradas por mês","",colunas(mes(eq)))+card("w5","Postos de Comando abertos","",`<table class="t"><thead><tr><th>Local</th><th>Abertura</th><th>Situação</th></tr></thead><tbody>${[...pc].reverse().slice(0,8).map(p=>`<tr><td>${esc(p.municipio_do_evento)}</td><td>${dm(p.CreationDate)}</td><td>${esc(p.status_do_posto_de_comando)}</td></tr>`).join("")}</tbody></table>`)+secResultados(re)+secOcorrencias(oc)+(inf.length?card("w12","Informes de inteligência por mês",nf(inf.filter(x=>x.natureza_do_informe==="Crítico").length)+" críticos de "+inf.length,colunas(mes(inf))):"")+"</div>"+como()}
+ return`<div class="capa"><section class="heroi"><div class="n">${tem("eq")?eq.length:"–"}</div><h2>equipes empregadas no SIG2I</h2><p>Todos os cadastros desde ${pri}. A mesma equipe conta de novo a cada operação.</p></section><div class="kpis">${kpi(oc.length,"Ocorrências",!oc.length,"oc")}${kpi(inf.length,"Informes",0,"inf")}</div></div><div class="grade" style="margin-top:12px">`+secRecursos("Recursos empregados",eq,pc,"Postos de Comando","Equipes")+secResultados("Resultados",re)+
+ card("w7","Equipes cadastradas por mês","",colunas(mes(eq)))+card("w5","Postos de Comando abertos","",`<table class="t"><thead><tr><th>Local</th><th>Abertura</th><th>Situação</th></tr></thead><tbody>${[...pc].reverse().slice(0,8).map(p=>`<tr><td>${esc(p.municipio_do_evento)}</td><td>${dm(p.CreationDate)}</td><td>${esc(p.status_do_posto_de_comando)}</td></tr>`).join("")}</tbody></table>`)+secSalvamentos(re)+secOcorrencias(oc)+(inf.length?card("w12","Informes de inteligência por mês",nf(inf.filter(x=>x.natureza_do_informe==="Crítico").length)+" críticos de "+inf.length,colunas(mes(inf))):"")+"</div>"+`<div class="nao">${como()}</div>`}
 const como=()=>`<details style="margin-top:12px"><summary>Como os números são calculados</summary><ul><li>Distância: soma dos trajetos gravados no CalTopo. Tremidas de GPS menores que 10 m e saltos impossíveis não contam.</li><li>Na área: até ${RAIO} km do Posto de Comando ativo. Mais longe que isso é deslocamento até a operação.</li><li>Trajeto com nome de pessoa entra na equipe dela, pela relação nominal do cadastro. Se o sobrenome existe em duas equipes, o trajeto fica separado até alguém conferir.</li><li>Duas pessoas da mesma equipe em lugares diferentes somam os km das duas. Se andam juntas, o trecho conta uma vez só. As horas também.</li><li>Tempo em campo: horas com o rastreio ligado. Se o celular parou de gravar, a hora não aparece.</li><li>Tempo até concluir a ocorrência: do envio do formulário até a última alteração nele, então é aproximado.</li></ul></details>`;
 function estado(){if(window.FOTO){$("estado").textContent=`Foto dos dados de ${dm(FOTO.t)}, ${hora(FOTO.t)}`;return}
  const g=(n,ks)=>{const e=ks.some(k=>ERRO[k]),t=Math.min(...ks.map(k=>OK[k]||0));return e?`<b>${n} sem resposta${t?" desde "+hora(t):""}</b>`:t?`${n} ${hora(t)}`:`${n} carregando…`};
@@ -319,7 +327,7 @@ function folha(){const el=$("folha");if(!FOLHA||FOLHA.per!==per||exemplo){el.inn
  <div class="mm"><img src="${FOLHA.img}" alt="Mapa da operação com setores, trajetos das equipes e área inundada"><div class="norte">N<b></b></div><div class="escala" style="width:${e/larg*100}%">${e<1000?e+" m":e/1000+" km"}</div></div>
  <div class="ml"><div><h3>Trajeto das equipes</h3>${[...es].sort((a,b)=>b.km-a.km).map(x=>`<p><i class="li" style="background:${cor.get(x.eq)}"></i>${esc(x.nome)}<b>${nf(x.km,1)} km</b></p>`).join("")}</div>
  <div><h3>No mapa</h3>${s(cx("#ff8c0033","#ff6e00"),"Setor de trabalho")}${s(cx("#5091ed"),"Área inundada em 26/12")}${s(cx("#ffd938"),"Possível água, a confirmar")}${s(cx("#a7c636"),"Água permanente")}${s('<i class="cz"></i>',"Hospital")}${s('<i class="lo"></i>',"Marcação das equipes")}</div>
- <div class="mn"><h3>Em números</h3><p>Percorridos na área<b>${kmf(km)} km</b></p>${via>=1?`<p>Deslocamento até a operação<b>${kmf(via)} km</b></p>`:""}<p>Tempo em campo<b>${dur(soma(es,e=>e.min))}</b></p><p>Operadores<b>${nf(soma(cad(),e=>e.operadores))}</b></p></div></div>
+ <div class="mn"><h3>Em números</h3><p>Percorridos na área<b>${kmf(km)} km</b></p>${via>=1?`<p>Deslocamento até a operação<b>${kmf(via)} km</b></p>`:""}<p>Tempo em campo<b>${dur(soma(es,e=>e.min))}</b></p><p>Operadores<b>${nf(soma(emOp(),e=>e.operadores))}</b></p></div></div>
  <p class="mf">Situação do mapa em ${dm(FOLHA.t)}/${loc(FOLHA.t).getUTCFullYear()}, ${hora(FOLHA.t)}. Mapa base: colaboradores do OpenStreetMap, Esri.</p>`}
 async function preparaMapa(){if(per==="hist"||(FOLHA&&FOLHA.per===per&&Date.now()-FOLHA.t<3e5))return true;const es=naArea();if(!es.length)return true;
  avisa("Preparando o mapa para a impressão. Leva alguns segundos…");const p=per;
