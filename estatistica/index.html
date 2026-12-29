@@ -291,6 +291,9 @@ async function fotografa(trs,W=930,A=1025){
  const map=new WebMap({portalItem:{id:MAPA,portal:{url:"https://ufrgs.maps.arcgis.com"}}});await map.load();
  const cam=t=>map.allLayers.find(l=>l.title===t),some=t=>{const l=cam(t);if(l)l.visible=false};
  ["Equipes","CalTopo - Trajetos de hoje","CalTopo - Trajetos de dias anteriores","Relatórios"].forEach(some);   // os trajetos entram coloridos por equipe
+ // Setores e marcações vêm da ponte: busca antes, com novas tentativas, para o mapa nunca sair sem eles em silêncio.
+ await Promise.all([["CalTopo - Áreas","areas"],["CalTopo - Pontos e equipes","pontos"]].map(async([n,tipo])=>{const l=cam(n);if(!l)return;
+  l.refreshInterval=0;l.url=URL.createObjectURL(new Blob([JSON.stringify({type:"FeatureCollection",features:await ponte(tipo,"features")})],{type:"application/json"}))}));
  const pt=cam("CalTopo - Pontos e equipes");
  if(pt){pt.definitionExpression="tipo = 'Ponto'";pt.labelingInfo=[{labelPlacement:"above-center",deconflictionStrategy:"static",
   labelExpressionInfo:{expression:"var n=$feature.nome; if(Mid(n,2,1)=='/'&&Mid(n,5,1)=='/') n=$feature.descricao; if(IsEmpty(n)||Count(n)>44) return ''; return Upper(Left(n,1))+Lower(Mid(n,1));"},
@@ -301,6 +304,7 @@ async function fotografa(trs,W=930,A=1025){
  const div=document.createElement("div");div.style.cssText=`position:fixed;left:-3000px;top:0;width:${W}px;height:${A}px`;document.body.append(div);
  const vista=new MapView({container:div,map,ui:{components:[]},constraints:{snapToZoom:false},extent:new Extent({xmin:b[0],ymin:b[1],xmax:b[2],ymax:b[3],spatialReference:{wkid:4326}}).expand(1.1)});
  try{await vista.when();await new Promise(r=>setTimeout(r,1500));await Promise.race([ru.whenOnce(()=>!vista.updating),new Promise(r=>setTimeout(r,25000))]);await new Promise(r=>setTimeout(r,700));
+  const falta=map.allLayers.filter(l=>l.visible&&l.loadStatus==="failed"&&/Áreas|Pontos e equipes|Inunda|Posto de Comando/.test(l.title)).map(l=>l.title).join(", ");if(falta)throw new Error("faltou "+falta);
   const f=await vista.takeScreenshot({width:W*2,height:A*2,format:"jpg",quality:88});
   return{img:f.dataUrl,mpp:vista.resolution*Math.cos(vista.center.latitude*Math.PI/180),t:Date.now()}}
  finally{vista.destroy();div.remove()}}
@@ -319,7 +323,7 @@ function folha(){const el=$("folha");if(!FOLHA||FOLHA.per!==per||exemplo){el.inn
  <p class="mf">Situação do mapa em ${dm(FOLHA.t)}/${loc(FOLHA.t).getUTCFullYear()}, ${hora(FOLHA.t)}. Mapa base: colaboradores do OpenStreetMap, Esri.</p>`}
 async function preparaMapa(){if(per==="hist"||(FOLHA&&FOLHA.per===per&&Date.now()-FOLHA.t<3e5))return true;const es=naArea();if(!es.length)return true;
  avisa("Preparando o mapa para a impressão. Leva alguns segundos…");const p=per;
- try{const trs=await trajetosDoMapa(corDe(es));if(!trs.length)return true;FOLHA={per:p,...await fotografa(trs)};folha();await $("folha").querySelector(".mm img").decode();$("aviso").hidden=true;return true}
+ try{const trs=await trajetosDoMapa(corDe(es));if(!trs.length)return true;FOLHA={per:p,...await fotografa(trs).catch(()=>fotografa(trs))};folha();await $("folha").querySelector(".mm img").decode();$("aviso").hidden=true;return true}
  catch(e){avisa("O mapa não carregou agora. O relatório sai sem a página do mapa; tente de novo em um minuto.");return false}}
 
 /* ===== Eventos ===== */
