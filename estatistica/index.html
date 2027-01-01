@@ -108,16 +108,16 @@ details{color:var(--sub);font-size:14px}summary{cursor:pointer;min-height:32px;p
  .calor,.scroll{overflow:visible}.calor table{min-width:0}.calor td{height:17px}.calor th{font-size:7.5pt}.calor th:first-child{width:78px;font-size:8.5pt}
  .t{font-size:8.3pt}.t th{font-size:7.8pt;padding:3px 4px;white-space:normal;vertical-align:bottom}.t td{padding:2.6px 4px}.t th:first-child,.t td:first-child{position:static}
  .cols{height:84px}.cols b,.eixo{font-size:7.5pt}.vazio{font-size:8.5pt;padding:7px 11px;margin-top:7px!important}
- #folha:not(:empty){display:flex;flex-direction:column;break-before:page;height:269mm;gap:2.5mm}
+ #folha:not(:empty){display:flex;flex-direction:column;break-before:page;break-after:avoid;break-inside:avoid;height:269mm;overflow:hidden;gap:2.5mm}#folha>*{flex:none}
  .mt{display:grid;grid-template-columns:15mm minmax(0,1fr) 15mm;align-items:center;text-align:center;border-bottom:2.5pt solid var(--verm);padding-bottom:2mm}.mt img{height:15mm;margin:auto;max-width:100%;object-fit:contain}.mt h2{font-size:15pt}.mt p{font-size:9.5pt;color:#333}
- .mm{position:relative;border:1pt solid var(--marinho);border-radius:2mm;overflow:hidden;flex:none}.mm>img{display:block;width:100%}
+ .mm{position:relative;border:1pt solid var(--marinho);border-radius:2mm;overflow:hidden}#folha>.mm{flex:1 1 0;min-height:0}.mm>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
  .escala{position:absolute;left:4mm;bottom:4mm;border:1.5pt solid #000;border-top:0;height:3mm;font-size:8pt;font-weight:700;text-align:center;line-height:1;padding-top:0;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff;box-shadow:0 1pt 0 #fff}
  .norte{position:absolute;right:4mm;top:4mm;background:#fff;border:1pt solid var(--marinho);border-radius:50%;width:10mm;height:10mm;text-align:center;font-weight:800;font-size:9pt;line-height:1;padding-top:4.6mm;color:var(--marinho)}.norte b{position:absolute;left:50%;top:1mm;margin-left:-1.6mm;border:1.6mm solid transparent;border-top:0;border-bottom:3.2mm solid var(--verm)}
- .ml{display:grid;grid-template-columns:1fr 1.25fr 1.25fr;gap:2.5mm;font-size:8.5pt}.ml>div{border:.75pt solid var(--linha);border-radius:1.5mm;padding:2mm 3mm}.ml h3{margin:0 0 1mm;font-size:9.5pt;color:var(--marinho)}
+ .ml .duas{columns:2;column-gap:4mm}.ml p{break-inside:avoid}.ml{display:grid;grid-template-columns:1.25fr 1.15fr 1fr;gap:2.5mm;font-size:8.5pt}.ml>div{border:.75pt solid var(--linha);border-radius:1.5mm;padding:2mm 3mm}.ml h3{margin:0 0 1mm;font-size:9.5pt;color:var(--marinho)}
  .ml p{display:flex;align-items:center;gap:2mm;line-height:1.55}.ml p b{margin-left:auto}.ml .li{width:7mm;height:1.1mm;border-radius:1mm;flex:none}
  .ml span{display:flex;align-items:center;gap:2mm;line-height:1.4}.ml span i{width:3.4mm;height:3.4mm;flex:none;box-sizing:border-box}
  .ml .cz{background:linear-gradient(#d00,#d00) 50%/100% 30% no-repeat,linear-gradient(#d00,#d00) 50%/30% 100% no-repeat}.ml .lo{background:#fff;border:1.2pt solid #ff7a00;transform:rotate(45deg) scale(.75)}
- .mf{font-size:7.5pt;color:#555c68}
+ .mf{font-size:7.5pt;line-height:1.35;color:#555c68;margin:0}
  details{font-size:8pt;break-inside:avoid;margin-top:7px!important}summary{list-style:none;font-weight:700;min-height:0;padding:0}summary::-webkit-details-marker{display:none}details ul{margin:3px 0 0;padding-left:14px}details li{margin:0;line-height:1.3}
 }
 </style>
@@ -136,7 +136,7 @@ details{color:var(--sub);font-size:14px}summary{cursor:pointer;min-height:32px;p
 {
 "use strict";
 /* ===== Ajustes por operação ===== */
-const VERSAO="ccf715c4e8";                    // preenchida ao gerar a página
+const VERSAO="17a48e7290";                    // preenchida ao gerar a página
 const INICIO=Date.UTC(2026,11,27,3);          // 27/12/2026 00:00 de Brasília, igual aos contadores da aba Comando
 const VIRA=7;                                 // o período operacional vira às 7h
 const RAIO=20;                                // km em volta do Posto de Comando ativo = "na área"; fora disso é deslocamento
@@ -144,12 +144,12 @@ const PONTE="https://script.google.com/macros/s/AKfycbxcO-QyHJ_D_TEjOc8RakqI6jyl
 const BASE="https://services3.arcgis.com/txu3Aw836B0Ze9Ef/arcgis/rest/services/survey123_";
 /* Só campos de contagem. Nomes e telefones nunca são pedidos. O relato do período é lido à parte, só desta operação, e nunca é mostrado (ver "Principais fatos"). */
 const FORMS={
- eq:["3141d14430f0413386749238191055b6","CreationDate,status_da_equipe,nome_da_equipe,operadores,viaturas,embarcacoes_a_motor,embarcacoes_a_remo,drones,caes,helicopteros"],
+ eq:["3141d14430f0413386749238191055b6","CreationDate,status_da_equipe,nome_da_equipe,operadores,viaturas,embarcacoes_a_motor,embarcacoes_a_remo,drones,caes,helicopteros",true],
  pc:["f5986eb3e977473ea4e5e7954e83f622","CreationDate,status_do_posto_de_comando,municipio_do_evento",true],
- oc:["97f91d65367d4db6ba21eaf33c2c79c9","CreationDate,EditDate,status_do_evento,natureza_da_oc,categoria_de_prioridade,equipes_designadas"],
+ oc:["97f91d65367d4db6ba21eaf33c2c79c9","CreationDate,EditDate,status_do_evento,natureza_da_oc,categoria_de_prioridade,equipes_designadas",true],
  re:["fbcd1deb935b4947b68d1fff6cd775ad","CreationDate,id_da_equipe,n_mero_de_pessoas_salvas,n_mero_de_animais_salvos,corpos_recuperados,ajuda_humanitaria,arvores_cortadas,vistorias_em_locais_de_risco"],
  tr:["924ab04d0e6b42cab567f61d7258158b","CreationDate,triagem_start,numero_de_vitimas"],
- se:["f9c6f4849aae4288b992addd9f1177a6","CreationDate,status_do_setor,prioridade"],
+ se:["f9c6f4849aae4288b992addd9f1177a6","CreationDate,status_do_setor,prioridade",true],
  lo:["310900c64a0c45119ed08e5502e9b5ad","CreationDate,EditDate,status_da_solicita_o,natureza_da_solicitacao,nivel_de_prioridade"],
  ne:["a95e30da47d844ba883be0f698fb61a8","CreationDate,EditDate,necessidades_das_vitimas,despacho"],
  inf:["173def0e79144422a574d3efbf3074f3","CreationDate,natureza_do_informe"]
@@ -178,8 +178,9 @@ function chave(n){const m=/crd\D*?(\d+)/i.exec(n||"");return m?"CRD-"+m[1]:Strin
 
 /* ===== Leitura ===== */
 async function pega(u){const a=new AbortController(),t=setTimeout(()=>a.abort(),25000);try{const r=await fetch(u,{signal:a.signal,credentials:"omit",cache:"no-store"});const j=await r.json();if(j.error)throw new Error(j.error.message);return j}finally{clearTimeout(t)}}
+const pos=g=>{const a=g.rings?.[0];return a?{x:soma(a,p=>p[0])/a.length,y:soma(a,p=>p[1])/a.length}:{x:g.x,y:g.y}};   // área entra pelo meio dela
 async function form(k){const[id,campos,geo]=FORMS[k],out=[];for(let o=0;;){const j=await pega(BASE+id+"_form/FeatureServer/0/query?"+new URLSearchParams({f:"json",where:"1=1",outFields:campos,returnGeometry:!!geo,outSR:4326,orderByFields:"CreationDate",resultOffset:o}));
- j.features.forEach(f=>out.push(Object.assign(f.attributes,geo&&f.geometry?{x:f.geometry.x,y:f.geometry.y}:{})));o+=j.features.length;if(!j.exceededTransferLimit||!j.features.length)return out}}
+ j.features.forEach(f=>out.push(Object.assign(f.attributes,geo&&f.geometry?pos(f.geometry):{})));o+=j.features.length;if(!j.exceededTransferLimit||!j.features.length)return out}}
 /* A ponte às vezes falha uma vez e responde na seguinte: tenta até 3 vezes antes de avisar. */
 async function ponte(tipo,campo){for(let i=0;;i++)try{const j=await pega(PONTE+tipo);if(!Array.isArray(j[campo]))throw new Error("ponte sem "+tipo);return j[campo]}catch(e){if(i>1)throw e;await new Promise(r=>setTimeout(r,2000*(i+1)))}}
 async function txt(){const w="CreationDate >= timestamp '"+new Date(INICIO).toISOString().slice(0,19).replace("T"," ")+"'",le=(k,campos)=>pega(BASE+FORMS[k][0]+"_form/FeatureServer/0/query?"+new URLSearchParams({f:"json",where:w,outFields:campos,returnGeometry:false})).then(j=>j.features.map(f=>f.attributes));
@@ -197,7 +198,7 @@ function dkm(la,lo,c){const r=Math.PI/180,h=Math.sin((la-c.y)*r/2)**2+Math.cos(l
 const tem=(...k)=>k.every(x=>D[x]);        // fonte que ainda não respondeu mostra "–", nunca zero
 const cad=()=>v("eq").filter(e=>e.status_da_equipe!=="Desmobilizado");
 function linhas(){if(!tem("trk","pc","eq"))return[];const c=centro(),nomes=new Map(cad().map(e=>[chave(e.nome_da_equipe),e.nome_da_equipe.trim()]));
- return v("trk").flatMap(t=>t.h.map(([h,km,mov,tot,vm,la,lo,dv])=>{const k=t.eq||chave(t.nome);return{eq:k,nome:nomes.get(k)||(k.startsWith("CRD-")?k:t.nome),cad:nomes.has(k),h,t:h*H,km,mov,tot,vm,dv,fim:t.fim,trk:t.id,area:!c||dkm(la,lo,c)<=RAIO}}))}
+ return v("trk").flatMap(t=>t.h.map(([h,km,mov,tot,vm,la,lo,dv])=>{const k=t.eq||chave(t.nome);return{eq:k,nome:nomes.get(k)||(k.startsWith("CRD-")?k:t.nome),cad:nomes.has(k),h,t:h*H,km,mov,tot,vm,dv,la,lo,fim:t.fim,trk:t.id,area:!c||dkm(la,lo,c)<=RAIO}}))}
 function porEquipe(ls){const m=new Map();ls.forEach(l=>{let e=m.get(l.eq);if(!e)m.set(l.eq,e={eq:l.eq,nome:l.nome,cad:l.cad,km:0,dv:0,via:0,hs:new Map(),fim:0,vm:0});
   if(l.area){e.km+=l.km;e.dv+=l.dv;e.vm=Math.max(e.vm,l.vm);const x=e.hs.get(l.h)||[0,0,0];e.hs.set(l.h,[x[0]+l.km,Math.max(x[1],l.mov),Math.max(x[2],l.tot)])}else e.via+=l.km;   // dois celulares na mesma hora: a hora conta uma vez
   e.fim=Math.max(e.fim,Math.min(l.fim,l.t+H))});
@@ -346,16 +347,33 @@ function estado(){if(window.FOTO){$("estado").textContent=`Foto dos dados de ${d
 
 /* ===== Mapa da operação para a última página impressa ===== */
 const MAPA="5c66b3fa2882434d9cf1aebbfd316c64",SDK="https://js.arcgis.com/4.34/";      // mapa público do aplicativo de campo
-const CORES=["#e0007a","#5b1fc4","#111111","#007a3d","#8a4b00","#00707a"];
-const naArea=()=>porEquipe(linhas().filter(l=>per==="op"||pd(l.t)===per)).filter(e=>e.km>=.05).sort((a,b)=>a.eq.localeCompare(b.eq));
-const corDe=es=>new Map(es.map((e,i)=>[e.eq,CORES[i]||"#666"]));
-/* Trajetos começados na área, só do período escolhido. A chegada por estrada fica fora. */
-async function trajetosDoMapa(cores){const c=centro(),id=new Map(v("trk").map(t=>[t.id,t.eq||chave(t.nome)])),fs=[];
+const CORES=["#e0007a","#5b1fc4","#111111","#007a3d","#8a4b00","#00707a","#c2410c","#4d5a00","#8b1e5b"];
+const noDia=t=>per==="op"||pd(t)===per;
+/* O mapa mostra só a área com mais atividade, nunca o trajeto inteiro. Pesos: marcação 1, ocorrência e setor 2,
+   hora de trabalho devagar (a pé ou barco) até 2, equipe cadastrada 0,2 e Posto de Comando 0,5 (parado na base não vence quem trabalha). Estrada em velocidade quase não pesa. */
+function atividade(){const a=[],poe=(x,y,w)=>{if(Number.isFinite(x)&&Number.isFinite(y)&&w>0)a.push([x,y,w])};
+ v("pts").filter(p=>noDia(p.t)).forEach(p=>poe(p.x,p.y,1));
+ [...v("oc"),...v("se")].filter(o=>noDia(o.CreationDate)).forEach(o=>poe(o.x,o.y,2));
+ linhas().filter(l=>noDia(l.t)).forEach(l=>poe(l.lo,l.la,l.mov/30*(l.km>.05?Math.min(1,l.dv/l.km):1)));
+ if(per==="op"||per===pd(Date.now())){emOp().forEach(e=>poe(e.x,e.y,.2));v("pc").filter(p=>p.status_do_posto_de_comando==="Ativo").forEach(p=>poe(p.x,p.y,.5))}
+ return a}
+/* Onde está a maior concentração (raio de 4 km) e o menor quadro que pega quase tudo ali. Largura entre 1,6 e 10 km. */
+function foco(prop){const a=atividade();if(!a.length)return null;const ky=111.2,d=(p,q)=>Math.hypot((p[0]-q[0])*ky*Math.cos(q[1]*Math.PI/180),(p[1]-q[1])*ky);
+ let m=null,mw=-1;a.forEach(q=>{const w=soma(a,p=>p[2]*Math.max(0,1-d(p,q)/4));if(w>mw){mw=w;m=q}});
+ if(mw<1)return null;                                  // dia só de estrada: sem trabalho concentrado, sem mapa
+ let g=a.filter(p=>d(p,m)<=5);const t=soma(g,p=>p[2]),c=[soma(g,p=>p[0]*p[2])/t,soma(g,p=>p[1]*p[2])/t];let s=0;g=g.sort((p,q)=>d(p,c)-d(q,c)).filter(p=>{const ok=s<t*.94;s+=p[2];return ok});
+ const xs=g.map(p=>p[0]),ys=g.map(p=>p[1]),x=(Math.min(...xs)+Math.max(...xs))/2,y=(Math.min(...ys)+Math.max(...ys))/2,kx=ky*Math.cos(y*Math.PI/180);
+ const L=Math.min(10,Math.max(1.6,(Math.max(...xs)-Math.min(...xs))*kx*1.3,(Math.max(...ys)-Math.min(...ys))*ky*1.3*prop)),A=L/prop;
+ return{x,y,L,A,b:[x-L/2/kx,y-A/2/ky,x+L/2/kx,y+A/2/ky]}}
+const dentro=(x,y,b)=>x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3];
+/* Trajetos do período que passam pelo quadro */
+async function trajetosDoMapa(b){const id=new Map(v("trk").map(t=>[t.id,t.eq||chave(t.nome)])),nomes=new Map(linhas().map(l=>[l.eq,l.nome])),fs=[];
  for(const t of["trajetos","trajetos_anteriores"])try{fs.push(...await ponte(t,"features"))}catch(e){if(t==="trajetos")throw e}
- return fs.filter(f=>f.properties.tipo!=="base"&&(per==="op"||pd(f.properties.horario)===per)&&cores.has(id.get(f.properties.id_caltopo))&&dkm(f.geometry.coordinates[0][0][1],f.geometry.coordinates[0][0][0],c)<=RAIO)
-  .map(f=>({cor:cores.get(id.get(f.properties.id_caltopo)),l:f.geometry.coordinates}))}
+ const ok=fs.filter(f=>f.properties.tipo!=="base"&&noDia(f.properties.horario)&&id.has(f.properties.id_caltopo)&&f.geometry.coordinates.some(l=>l.some(p=>dentro(p[0],p[1],b))));
+ const es=[...new Set(ok.map(f=>id.get(f.properties.id_caltopo)))].map(k=>({k,nome:nomes.get(k)||k})).sort((p,q)=>p.nome.localeCompare(q.nome,"pt",{numeric:true})).map((e,i)=>({...e,cor:CORES[i]||"#666"})),cor=new Map(es.map(e=>[e.k,e.cor]));
+ return{es,trs:ok.map(f=>({cor:cor.get(id.get(f.properties.id_caltopo)),l:f.geometry.coordinates}))}}
 function carrega(tag,o){return new Promise((ok,no)=>{const e=Object.assign(document.createElement(tag),o);e.onload=ok;e.onerror=()=>no(new Error("sem acesso ao ArcGIS"));document.head.append(e)})}
-async function fotografa(trs,W=930,A=1025){
+async function fotografa(trs,q,W,A){
  if(!window.require){carrega("link",{rel:"stylesheet",href:SDK+"esri/themes/light/main.css"}).catch(()=>{});await carrega("script",{src:SDK})}
  const[WebMap,MapView,Camada,Graphic,Extent,ru]=await new Promise((ok,no)=>window.require(["esri/WebMap","esri/views/MapView","esri/layers/GraphicsLayer","esri/Graphic","esri/geometry/Extent","esri/core/reactiveUtils"],(...a)=>ok(a),no));
  const map=new WebMap({portalItem:{id:MAPA,portal:{url:"https://ufrgs.maps.arcgis.com"}}});await map.load();
@@ -363,37 +381,58 @@ async function fotografa(trs,W=930,A=1025){
  ["Equipes","CalTopo - Trajetos de hoje","CalTopo - Trajetos de dias anteriores","Relatórios"].forEach(some);   // os trajetos entram coloridos por equipe
  // Setores e marcações vêm da ponte: busca antes, com novas tentativas, para o mapa nunca sair sem eles em silêncio.
  await Promise.all([["CalTopo - Áreas","areas"],["CalTopo - Pontos e equipes","pontos"]].map(async([n,tipo])=>{const l=cam(n);if(!l)return;
-  l.refreshInterval=0;l.url=URL.createObjectURL(new Blob([JSON.stringify({type:"FeatureCollection",features:await ponte(tipo,"features")})],{type:"application/json"}))}));
+  l.refreshInterval=0;l.url=URL.createObjectURL(new Blob([JSON.stringify({type:"FeatureCollection",features:(await ponte(tipo,"features")).filter(f=>tipo!=="pontos"||noDia(f.properties.horario))})],{type:"application/json"}))}));
  const pt=cam("CalTopo - Pontos e equipes");
  if(pt){pt.definitionExpression="tipo = 'Ponto'";pt.labelingInfo=[{labelPlacement:"above-center",deconflictionStrategy:"static",
   labelExpressionInfo:{expression:"var n=$feature.nome; if(Mid(n,2,1)=='/'&&Mid(n,5,1)=='/') n=$feature.descricao; if(IsEmpty(n)||Count(n)>44) return ''; return Upper(Left(n,1))+Lower(Mid(n,1));"},
   symbol:{type:"text",color:"#111",haloColor:"#fff",haloSize:1.5,font:{family:"Arial",size:8.5,weight:"bold"}}}]}
- const g=new Camada();let b=[180,90,-180,-90];trs.forEach(t=>t.l.flat().forEach(([x,y])=>{b=[Math.min(b[0],x),Math.min(b[1],y),Math.max(b[2],x),Math.max(b[3],y)]}));
+ const g=new Camada(),quadro=new Extent({xmin:q.b[0],ymin:q.b[1],xmax:q.b[2],ymax:q.b[3],spatialReference:{wkid:4326}});
+ map.allLayers.filter(l=>/^Água em .*satélite/.test(l.title)).forEach(l=>{l.visible=true;l.opacity=.6});   // água do satélite, onde houver para a área
  [["#fff",5.5],[null,3]].forEach(([c,w])=>trs.forEach(t=>g.add(new Graphic({geometry:{type:"polyline",paths:t.l,spatialReference:{wkid:4326}},symbol:{type:"simple-line",color:c||t.cor,width:w,cap:"round",join:"round"}}))));
  map.add(g);const op=map.layers.find(l=>l.title==="Operação");if(op)map.reorder(op,map.layers.length-1);   // Posto de Comando por cima dos trajetos
  const div=document.createElement("div");div.style.cssText=`position:fixed;left:-3000px;top:0;width:${W}px;height:${A}px`;document.body.append(div);
- const vista=new MapView({container:div,map,ui:{components:[]},constraints:{snapToZoom:false},extent:new Extent({xmin:b[0],ymin:b[1],xmax:b[2],ymax:b[3],spatialReference:{wkid:4326}}).expand(1.1)});
+ const vista=new MapView({container:div,map,ui:{components:[]},constraints:{snapToZoom:false},extent:quadro});
  try{await vista.when();await new Promise(r=>setTimeout(r,1500));await Promise.race([ru.whenOnce(()=>!vista.updating),new Promise(r=>setTimeout(r,25000))]);await new Promise(r=>setTimeout(r,700));
   const falta=map.allLayers.filter(l=>l.visible&&l.loadStatus==="failed"&&/Áreas|Pontos e equipes|Inunda|Posto de Comando/.test(l.title)).map(l=>l.title).join(", ");if(falta)throw new Error("faltou "+falta);
   const f=await vista.takeScreenshot({width:W*2,height:A*2,format:"jpg",quality:88});
-  return{img:f.dataUrl,mpp:vista.resolution*Math.cos(vista.center.latitude*Math.PI/180),t:Date.now()}}
+  const tem1=async l=>{try{return l&&l.visible&&l.queryFeatureCount?await l.queryFeatureCount({geometry:vista.extent,where:l.definitionExpression||"1=1",spatialRelationship:"intersects"}):0}catch(e){return 0}};
+  const leg=[];for(const l of map.allLayers.toArray())if(l.queryFeatureCount&&await tem1(l))leg.push(l.title);
+  const agua=new Map();for(const l of map.allLayers.toArray())if(/^Água em .*satélite/.test(l.title)&&leg.includes(l.title))try{(await l.queryFeatures({geometry:vista.extent,where:l.definitionExpression||"1=1",outFields:["classe"],returnGeometry:false})).features.forEach(x=>agua.set(x.attributes.classe,l.title))}catch(e){}
+  return{leg,agua:[...agua],img:f.dataUrl,mpp:vista.resolution*Math.cos(vista.center.latitude*Math.PI/180),t:Date.now()}}
  finally{vista.destroy();div.remove()}}
 
-/* Folha do mapa: só existe no papel */
-let FOLHA=null;                                // {per,img,mpp,t}
+/* Folha do mapa: só existe no papel e é sempre a última. A altura do mapa é a que sobra depois da legenda. */
+let FOLHA=null;                                // {per,img,mpp,t,leg,es,q}
+function simbolos(F){const s=(q,n)=>`<span>${q}${n}</span>`,cx=(f,b)=>`<i style="background:${f};${b?"border:1.5pt solid "+b:""}"></i>`,tem=r=>F.leg.some(t=>r.test(t)),o=[];
+ if(tem(/^(CalTopo - Áreas|Setores)$/))o.push(s(cx("#ff8c0033","#ff6e00"),"Setor de trabalho"));
+ if(tem(/^Inundação em Concep/))o.push(s(cx("#5091ed"),"Área inundada em 26/12"),s(cx("#ffd938"),"Possível água, a confirmar"),s(cx("#a7c636"),"Água permanente"));
+ F.agua.forEach(([c,t])=>{const d=t.replace(/^Água em ([\d/]+).*/,"$1");
+  /^Água/.test(c)?o.push(s(cx("#0078ff73","#005ac8"),"Água em "+d+", por satélite")):/^Poss/.test(c)?o.push(s(cx("#ffd7005f","#c8a000"),"Possível água, a confirmar")):/^Cidade/.test(c)?o.push(s(cx("#d7191c55","#d7191c"),"Cidade sem leitura do satélite")):/^Não/.test(c)&&o.push(s(cx("#6e6e6e5a","#5a5a5a"),"Sem leitura do satélite"))});
+ if(tem(/^Ocorrências$/))o.push(s(`<i class="lo" style="background:#ef9a14;border-color:#b87100"></i>`,"Ocorrência"));
+ if(tem(/^Necessidades/))o.push(s(`<i style="background:#0a73b8;border-radius:50%"></i>`,"Necessidade humanitária"));
+ if(tem(/^Solicitação de Log/))o.push(s(`<i class="lo" style="background:#f7c92c;border-color:#8a6d00"></i>`,"Pedido de logística"));
+ if(tem(/^Posto de Comando$/))o.push(s(cx("#ff9c12","#111"),"Posto de Comando"));
+ if(F.marcas)o.push(s('<i class="lo"></i>',"Marcação das equipes"));return o}
+/* Altura do mapa em milímetros: página menos cabeçalho, legenda e rodapé */
+const alturaMapa=(linhasT,linhasS)=>Math.max(120,269-18-7.5-8-(11+Math.max(linhasT*4.7,linhasS*4.3,3*4.7)));
 function folha(){const el=$("folha");if(!FOLHA||FOLHA.per!==per||exemplo){el.innerHTML="";return}
- const es=naArea(),cor=corDe(es),ls=linhas().filter(l=>per==="op"||pd(l.t)===per),km=soma(es,e=>e.km),via=soma(ls.filter(l=>!l.area),l=>l.km),larg=930*FOLHA.mpp;
- const e=[100,200,250,500,1000,2000,5000,10000].filter(x=>x<larg*.28).at(-1)||100;
- const s=(q,n)=>`<span>${q}${n}</span>`,cx=(f,b)=>`<i style="background:${f};${b?"border:1.5pt solid "+b:""}"></i>`;
+ const F=FOLHA,larg=930*F.mpp,e=[50,100,200,250,500,1000,2000,5000].filter(x=>x<larg*.28).at(-1)||50,sim=simbolos(F);
  el.innerHTML=`<div class="mt"><img src="${document.querySelector(".cab img").src}" alt=""><div><h2>Mapa da operação</h2><p>${esc($("ident").textContent)}</p></div><img src="${document.querySelectorAll(".cab img")[1].src}" alt=""></div>
- <div class="mm"><img src="${FOLHA.img}" alt="Mapa da operação com setores, trajetos das equipes e área inundada"><div class="norte">N<b></b></div><div class="escala" style="width:${e/larg*100}%">${e<1000?e+" m":e/1000+" km"}</div></div>
- <div class="ml"><div><h3>Trajeto das equipes</h3>${[...es].sort((a,b)=>b.km-a.km).map(x=>`<p><i class="li" style="background:${cor.get(x.eq)}"></i>${esc(x.nome)}<b>${nf(x.km,1)} km</b></p>`).join("")}</div>
- <div><h3>No mapa</h3>${s(cx("#ff8c0033","#ff6e00"),"Setor de trabalho")}${s(cx("#5091ed"),"Área inundada em 26/12")}${s(cx("#ffd938"),"Possível água, a confirmar")}${s(cx("#a7c636"),"Água permanente")}${s('<i class="cz"></i>',"Hospital")}${s('<i class="lo"></i>',"Marcação das equipes")}</div>
- <div class="mn"><h3>Em números</h3><p>Percorridos na área<b>${kmf(km)} km</b></p>${via>=1?`<p>Deslocamento até a operação<b>${kmf(via)} km</b></p>`:""}<p>Tempo em campo<b>${dur(soma(es,e=>e.min))}</b></p><p>Operadores<b>${nf(soma(emOp(),e=>e.operadores))}</b></p></div></div>
- <p class="mf">Situação do mapa em ${dm(FOLHA.t)}/${loc(FOLHA.t).getUTCFullYear()}, ${hora(FOLHA.t)}. Mapa base: colaboradores do OpenStreetMap, Esri.</p>`}
-async function preparaMapa(){if(per==="hist"||(FOLHA&&FOLHA.per===per&&Date.now()-FOLHA.t<3e5))return true;const es=naArea();if(!es.length)return true;
+ <div class="mm"><img src="${F.img}" alt="Mapa da área de maior atividade, com trajetos e marcações das equipes"><div class="norte">N<b></b></div><div class="escala" style="width:${e/larg*100}%">${e<1000?e+" m":e/1000+" km"}</div></div>
+ <div class="ml"><div><h3>Trajeto das equipes</h3><div class="${F.es.length>6?"duas":""}">${F.es.map(x=>`<p><i class="li" style="background:${x.cor}"></i>${esc(x.nome)}</p>`).join("")||"<p>Sem trajeto neste quadro</p>"}</div></div>
+ <div><h3>No mapa</h3>${sim.join("")||"<span>Mapa base</span>"}</div>
+ <div class="mn"><h3>Neste quadro</h3><p>Equipes com trajeto<b>${nf(F.es.length)}</b></p><p>Marcações das equipes<b>${nf(F.marcas)}</b></p><p>Largura do quadro<b>${nf(larg/1000,1)} km</b></p></div></div>
+ <p class="mf">Quadro na área de maior atividade do período.${F.fora?" "+F.fora:""} Situação em ${dm(F.t)}/${loc(F.t).getUTCFullYear()}, ${hora(F.t)}. Mapa base: colaboradores do OpenStreetMap, Esri.</p>`}
+function foraDoQuadro(b,n){const a=[],c=centro();if(c&&c.status_do_posto_de_comando==="Ativo"&&(per==="op"||per===pd(Date.now()))&&!dentro(c.x,c.y,b)){const x=(b[0]+b[2])/2,y=(b[1]+b[3])/2,k=dkm(y,x,c),g=(Math.atan2((c.x-x)*Math.cos(y*Math.PI/180),c.y-y)*180/Math.PI+360)%360;
+  a.push(`O Posto de Comando fica a ${nf(k,k<10?1:0)} km, a ${["norte","nordeste","leste","sudeste","sul","sudoeste","oeste","noroeste"][Math.round(g/45)%8]}.`)}
+ if(n)a.push(n===1?"1 marcação do período fica fora do quadro.":nf(n)+" marcações do período ficam fora do quadro.");return a.join(" ")}
+async function preparaMapa(){if(per==="hist"||(FOLHA&&FOLHA.per===per&&Date.now()-FOLHA.t<3e5))return true;
  avisa("Preparando o mapa para a impressão. Leva alguns segundos…");const p=per;
- try{const trs=await trajetosDoMapa(corDe(es));if(!trs.length)return true;FOLHA={per:p,...await fotografa(trs).catch(()=>fotografa(trs))};folha();await $("folha").querySelector(".mm img").decode();$("aviso").hidden=true;return true}
+ try{const falta=["pc","eq","trk","pts"].filter(k=>!D[k]);if(falta.length){await ler(falta);if(falta.some(k=>!D[k]))throw new Error("sem dados para o mapa")}   // nunca sai sem os trajetos em silêncio
+  if(!foco(1)){$("aviso").hidden=true;return true}
+  const W=930,q0=foco(.9),T=await trajetosDoMapa(q0.b),n=T.es.length,A=Math.round(alturaMapa(n>6?Math.ceil(n/2):n,7)*5),q=foco(W/A),{es,trs}=await trajetosDoMapa(q.b),ms=v("pts").filter(x=>noDia(x.t)),marcas=ms.filter(x=>dentro(x.x,x.y,q.b)).length;
+  const A2=Math.round(A*1.12);   // sobra em altura: o papel corta em cima e embaixo, nunca dos lados, e a escala continua certa
+  FOLHA={per:p,es,marcas,fora:foraDoQuadro(q.b,ms.length-marcas),...await fotografa(trs,q,W,A2).catch(()=>fotografa(trs,q,W,A2))};folha();await $("folha").querySelector(".mm img").decode();$("aviso").hidden=true;return true}
  catch(e){avisa("O mapa não carregou agora. O relatório sai sem a página do mapa; tente de novo em um minuto.");return false}}
 
 /* ===== Eventos ===== */
