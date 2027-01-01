@@ -9,75 +9,75 @@ var SIGNIFICADOS = {};
 (
   'evac-knocked=Casa avisada (sem esperar resposta)|evac-noresponse=Casa sem resposta (voltar)|evac-evacuating=Sa' +
   'indo de casa (evacuando)|evac-assistance=Precisa de ajuda|evac-staying=Permanece no local|evac-animal=Animal s' +
-  'em dono no local|evac-noaccess=Casa sem acesso|evac-noresidence=Não há moradia|reference-firestation=Quartel d' +
-  'e bombeiros|reference-hospital=Hospital|reference-residentonly=Acesso só para moradores|reference-softclosure=' +
-  'Interdição parcial|reference-hardclosure=Interdição total|reference-bridge=Ponte|reference-gate=Porteira|refer' +
-  'ence-landmark=Ponto de referência|reference-other=Referência|reference-valueatrisk=Bem em risco|usar-1=Estrutu' +
-  'ra sem dano|usar-2=Estrutura danificada|usar-3=Estrutura comprometida|usar-4=Estrutura destruída|usar-5=Pessoa' +
-  ' assistida|usar-6=Pessoa evacuada|usar-7=Pessoa resgatada|usar-8=Acompanhamento necessário|usar-9=Vítima detec' +
-  'tada|usar-10=Vítima confirmada|usar-11=Corpo encontrado|usar-12=Corpo retirado|usar-13=Abrigado no local|usar-' +
-  '14=Ocorrência com animal|usar-animal-evacuation=Evacuação de animal|usar-15=Incêndio|usar-16=Produto perigoso|' +
-  'usar-17=Busca direcionada|usar-searched-per-roe=Busca concluída|usar-18=Inundação / nível da água|usar-other-h' +
-  'azard=Outro perigo|usar-situation-update=Atualização da situação|usar-casualty-collection-point=Ponto de reuni' +
-  'ão de vítimas|usar-19=Pouso de helicóptero|usar-20=Via bloqueada|usar-21=Marcação 21|usar-22=Marcação 22|usar-' +
-  '23=Marcação 23|usar-24=Marcação 24|usar-search-recon=Reconhecimento|usar-search-hasty=Busca rápida|usar-search' +
-  '-primary=Busca primária|usar-search-secondary-low=Busca secundária (baixa)|usar-search-secondary-high=Busca se' +
-  'cundária (alta)|cp=Posto de Comando|clue=Vestígio|heatsource=Origem do fogo|fire-hotspot=Foco de calor|heatsou' +
-  'rce-outside=Calor fora da linha|spot=Foco secundário|fire=Local de incêndio|assignment-division=Limite de divi' +
-  'são|assignment-branch=Limite de setor|assignment-zone=Limite de zona|airops-hazard=Perigo aéreo|airops-airport' +
-  '=Aeroporto|airops-checkpoint=Ponto de controle aéreo|airops-dip=Ponto de captação de água|airops-helibase=Heli' +
-  'base|airops-mrb=Base de retardante|airops-sling=Carga externa|airops-unimproved=Pouso não preparado|coms-repea' +
-  'ter=Repetidora de rádio|coms-wifi=Internet sem fio|coms-wx=Estação meteorológica|logs-camp=Acampamento|logs-cl' +
-  'osure=Interdição|logs-droppoint=Ponto de entrega|logs-medical=Posto médico|logs-staging=Área de espera|ops-loo' +
-  'kout=Observador|repair-cleanup=Reparo: limpeza|repair-culvert=Reparo: bueiro|repair-dozerpush=Reparo: aterro d' +
-  'e trator|repair-fencecut=Reparo: cerca cortada|repair-hazardtree=Reparo: árvore em risco|repair-landinglogdeck' +
-  '=Reparo: pátio de madeira|repair-repairpoint=Ponto de reparo|repair-resourcelocation=Reparo: local do recurso|' +
-  'repair-roadrepair=Reparo de via|repair-rtdinavoid=Reparo: retardante em área proibida|repair-streamcrossing=Re' +
-  'paro: travessia de arroio|repair-structwrap=Reparo: estrutura protegida|repair-waterdev=Reparo: ponto de água|' +
-  'safety-hazard=Perigo|safetyzone=Zona segura|water-watersource=Fonte de água|water-restrictedwatersource=Fonte ' +
-  'de água restrita|retardant-pickup=Retirada de retardante|retardant-mudpit=Tanque de retardante|irdownlink=Rece' +
-  'pção de imagem térmica|medevac-site=Evacuação médica|firstaid=Primeiros socorros|lookout=Observador|warning=At' +
-  'enção|aerial-ignition=Ignição aérea|defensible-standalone=Defensável sem equipe|defensible-prep=Defensável: pr' +
-  'eparar e ficar|nondefensible-prep=Não defensável: preparar e sair|nondefensible-rescue=Não defensável: só resg' +
-  'ate|rangerstation=Posto de guarda-parque|gate=Portão|pre-hydrant=Hidrante|pre-hydrant-black=Hidrante (tampa pr' +
-  'eta)|pre-hydrant-blue=Hidrante (tampa azul)|pre-hydrant-green=Hidrante (tampa verde)|pre-hydrant-orange=Hidran' +
-  'te (tampa laranja)|pre-hydrant-red=Hidrante (tampa vermelha)|pre-hydrant-private=Hidrante particular|pre-hydra' +
-  'nt-public=Hidrante público|pre-extinguisher=Extintor|pre-electrical-hazard=Perigo elétrico|pre-electrical-vaul' +
-  't=Cabine elétrica|pre-electrical-shutoff=Corte de energia|pre-pull-alarm=Acionador de alarme|pre-pull-suppress' +
-  'ion=Acionador de supressão|pre-fire-entry=Entrada dos bombeiros|pre-fire-exit=Saída dos bombeiros|pre-fire-hos' +
-  'e-rack=Mangueira em suporte|pre-fire-hose-cabinet=Mangueira em abrigo|pre-sprinkler-isolationvalve=Válvula de ' +
-  'sprinkler|pre-sprinkler-controlroom=Casa de controle de sprinkler|pre-shutoff-gas=Corte de gás|pre-shutoff-wat' +
-  'er=Registro de água|pre-disabled=Acesso para cadeirante|pre-elevator=Elevador|pre-elevator-full=Elevador de em' +
-  'ergência|pre-elevator-converted=Elevador adaptado|pre-firstaid=Primeiros socorros|pre-handset=Telefone de emer' +
-  'gência|pre-hazardous=Produto perigoso|pre-horn=Sirene|pre-lockbox=Cofre de chaves|pre-radiation=Radiação|pre-n' +
-  'fpa-blank=Painel de risco químico|pre-tank-gas=Cilindro de gás|pre-tank-propane=Tanque de gás|pre-water-source' +
-  '=Fonte de água|pre-water-tank=Reservatório de água|pre-building-fdc=Registro de recalque|pre-building-piv=Válv' +
-  'ula indicadora|pre-building-door-double=Porta dupla|pre-building-door-single=Porta|pre-building-door-overhead=' +
-  'Porta basculante|pre-building-stairs1=Escada|pre-building-stairs2=Escada|pre-building-refuge=Área de refúgio|p' +
-  're-building-roof-access=Acesso ao telhado|pre-building-separation=Separação de edificação|pre-text-cacf=Centra' +
-  'l de comando do prédio|pre-text-faap=Painel repetidor de alarme|pre-text-facp=Central de alarme|pre-text-fap=P' +
-  'ainel de alarme|pre-text-fdc=Registro de recalque|pre-text-fdkey=Chave dos bombeiros|pre-text-fsp=Painel de in' +
-  'cêndio|pre-text-gen=Gerador|pre-text-rhss=Coifa de cozinha|pre-text-riser=Coluna de sprinkler|hut=Casa|lodging' +
-  '=Hospedagem|leanto=Abrigo simples|shelter-empty=Abrigo|shelter-picnic=Abrigo com mesa|picnicbench=Mesa|camping' +
-  '=Acampamento|campfire=Fogueira|flame=Fogo|bathrooms=Banheiro|photo=Foto|radiotower=Torre de rádio|firelookout=' +
-  'Torre de observação|lighthouse=Farol|anchorage=Ancoradouro|lifepreserver=Boia salva-vidas|marsh=Banhado|waterf' +
-  'alls=Cachoeira|peak=Ponto alto|drinking-water=Água potável|phone=Telefone|shower=Chuveiro|firstaidplus=Primeir' +
-  'os socorros|binoc=Observação|fuel=Combustível|info=Informação|automobile=Carro|4wd=Veículo 4x4|parked-car=Carr' +
-  'o estacionado|atv=Quadriciclo|snowmobiling=Moto de neve|snowmobiling-no=Proibido moto de neve|gate-side=Portei' +
-  'ra|bicycling-uphill=Bicicleta (subida)|bicycling=Bicicleta|bicycling-downhill=Bicicleta (descida)|bicycling-no' +
-  '=Proibido bicicleta|hiking-uphill=Caminhada (subida)|hiking=Caminhada|hiking-downhill=Caminhada (descida)|snow' +
-  'shoeing=Caminhada na neve|iceskating=Patinação|skiing-xc=Esqui|skiing-downhill=Esqui|snowboarding=Snowboard|sl' +
-  'edding=Trenó|chairlift=Teleférico|caving=Caverna|scrambling=Escalaminhada|climbing-2=Escalada|climbing-1=Escal' +
-  'ada|rappelling=Rapel|hanggliding=Asa-delta|paragliding=Parapente|canoeing-1=Canoa|river-rafting=Bote|sailing=V' +
-  'ela|windsurfing=Windsurfe|personal-watercraft=Moto aquática|snorkeling=Mergulho livre|swimming=Nado|surfing=Su' +
-  'rfe|tidepool=Poça de maré|diving=Mergulho|beach=Praia|fishing=Pesca|shooting=Tiro|canoeing-2=Canoa|kayaking=Ca' +
-  'iaque|boatlaunch=Rampa de embarcação|rockfall=Queda de pedras|slip=Risco de escorregar|cliff-edge=Borda de bar' +
-  'ranco|danger=Perigo|aed=Desfibrilador|atm=Caixa eletrônico|busstop=Parada de ônibus|construction=Obra|dogs-off' +
-  'leash=Animal solto|dogs-onleash=Animal com guia|dogs-no=Proibido cães|horses-riding=Cavalo|horses-no=Proibido ' +
-  'cavalos|drone=Drone|drones-no=Proibido drone|electric-hookup=Energia elétrica|electric-charging=Recarga elétri' +
-  'ca|foodservice=Alimentação|golf=Golfe|wheelchair=Acesso para cadeirante|low-vision-access=Acesso para baixa vi' +
-  'são|maps=Mapa|rangerstation2=Posto de apoio|recycling=Reciclagem|rv-campground=Área de trailers|tramway=Telefé' +
-  'rico|trashcan=Lixo|wifi=Internet sem fio|airport=Aeroporto|wilderness=Mata|flag-1=Bandeira|flag-2=Bandeira'
+  'ozinho no local|evac-noaccess=Casa sem acesso|evac-noresidence=Não há moradia|reference-firestation=Quartel de' +
+  ' bombeiros|reference-hospital=Hospital|reference-residentonly=Acesso só para moradores|reference-softclosure=I' +
+  'nterdição parcial|reference-hardclosure=Interdição total|reference-bridge=Ponte|reference-gate=Porteira|refere' +
+  'nce-landmark=Ponto de referência|reference-other=Referência|reference-valueatrisk=Bem em risco|usar-1=Estrutur' +
+  'a sem dano|usar-2=Estrutura danificada|usar-3=Estrutura comprometida|usar-4=Estrutura destruída|usar-5=Pessoa ' +
+  'assistida|usar-6=Pessoa evacuada|usar-7=Pessoa resgatada|usar-8=Acompanhamento necessário|usar-9=Vítima detect' +
+  'ada|usar-10=Vítima confirmada|usar-11=Corpo encontrado|usar-12=Corpo retirado|usar-13=Abrigado no local|usar-1' +
+  '4=Ocorrência com animal|usar-animal-evacuation=Evacuação de animal|usar-15=Incêndio|usar-16=Produto perigoso|u' +
+  'sar-17=Busca direcionada|usar-searched-per-roe=Busca concluída|usar-18=Inundação / nível da água|usar-other-ha' +
+  'zard=Outro perigo|usar-situation-update=Atualização da situação|usar-casualty-collection-point=Ponto de reuniã' +
+  'o de vítimas|usar-19=Pouso de helicóptero|usar-20=Via bloqueada|usar-21=Marcação 21|usar-22=Marcação 22|usar-2' +
+  '3=Marcação 23|usar-24=Marcação 24|usar-search-recon=Reconhecimento|usar-search-hasty=Busca rápida|usar-search-' +
+  'primary=Busca primária|usar-search-secondary-low=Busca secundária (baixa)|usar-search-secondary-high=Busca sec' +
+  'undária (alta)|cp=Posto de Comando|clue=Vestígio|heatsource=Origem do fogo|fire-hotspot=Foco de calor|heatsour' +
+  'ce-outside=Calor fora da linha|spot=Foco secundário|fire=Local de incêndio|assignment-division=Limite de divis' +
+  'ão|assignment-branch=Limite de setor|assignment-zone=Limite de zona|airops-hazard=Perigo aéreo|airops-airport=' +
+  'Aeroporto|airops-checkpoint=Ponto de controle aéreo|airops-dip=Ponto de captação de água|airops-helibase=Helib' +
+  'ase|airops-mrb=Base de retardante|airops-sling=Carga externa|airops-unimproved=Pouso não preparado|coms-repeat' +
+  'er=Repetidora de rádio|coms-wifi=Internet sem fio|coms-wx=Estação meteorológica|logs-camp=Acampamento|logs-clo' +
+  'sure=Interdição|logs-droppoint=Ponto de entrega|logs-medical=Posto médico|logs-staging=Área de espera|ops-look' +
+  'out=Observador|repair-cleanup=Reparo: limpeza|repair-culvert=Reparo: bueiro|repair-dozerpush=Reparo: aterro de' +
+  ' trator|repair-fencecut=Reparo: cerca cortada|repair-hazardtree=Reparo: árvore em risco|repair-landinglogdeck=' +
+  'Reparo: pátio de madeira|repair-repairpoint=Ponto de reparo|repair-resourcelocation=Reparo: local do recurso|r' +
+  'epair-roadrepair=Reparo de via|repair-rtdinavoid=Reparo: retardante em área proibida|repair-streamcrossing=Rep' +
+  'aro: travessia de arroio|repair-structwrap=Reparo: estrutura protegida|repair-waterdev=Reparo: ponto de água|s' +
+  'afety-hazard=Perigo|safetyzone=Zona segura|water-watersource=Fonte de água|water-restrictedwatersource=Fonte d' +
+  'e água restrita|retardant-pickup=Retirada de retardante|retardant-mudpit=Tanque de retardante|irdownlink=Recep' +
+  'ção de imagem térmica|medevac-site=Evacuação médica|firstaid=Primeiros socorros|lookout=Observador|warning=Ate' +
+  'nção|aerial-ignition=Ignição aérea|defensible-standalone=Defensável sem equipe|defensible-prep=Defensável: pre' +
+  'parar e ficar|nondefensible-prep=Não defensável: preparar e sair|nondefensible-rescue=Não defensável: só resga' +
+  'te|rangerstation=Posto de guarda-parque|gate=Portão|pre-hydrant=Hidrante|pre-hydrant-black=Hidrante (tampa pre' +
+  'ta)|pre-hydrant-blue=Hidrante (tampa azul)|pre-hydrant-green=Hidrante (tampa verde)|pre-hydrant-orange=Hidrant' +
+  'e (tampa laranja)|pre-hydrant-red=Hidrante (tampa vermelha)|pre-hydrant-private=Hidrante particular|pre-hydran' +
+  't-public=Hidrante público|pre-extinguisher=Extintor|pre-electrical-hazard=Perigo elétrico|pre-electrical-vault' +
+  '=Cabine elétrica|pre-electrical-shutoff=Corte de energia|pre-pull-alarm=Acionador de alarme|pre-pull-suppressi' +
+  'on=Acionador de supressão|pre-fire-entry=Entrada dos bombeiros|pre-fire-exit=Saída dos bombeiros|pre-fire-hose' +
+  '-rack=Mangueira em suporte|pre-fire-hose-cabinet=Mangueira em abrigo|pre-sprinkler-isolationvalve=Válvula de s' +
+  'prinkler|pre-sprinkler-controlroom=Casa de controle de sprinkler|pre-shutoff-gas=Corte de gás|pre-shutoff-wate' +
+  'r=Registro de água|pre-disabled=Acesso para cadeirante|pre-elevator=Elevador|pre-elevator-full=Elevador de eme' +
+  'rgência|pre-elevator-converted=Elevador adaptado|pre-firstaid=Primeiros socorros|pre-handset=Telefone de emerg' +
+  'ência|pre-hazardous=Produto perigoso|pre-horn=Sirene|pre-lockbox=Cofre de chaves|pre-radiation=Radiação|pre-nf' +
+  'pa-blank=Painel de risco químico|pre-tank-gas=Cilindro de gás|pre-tank-propane=Tanque de gás|pre-water-source=' +
+  'Fonte de água|pre-water-tank=Reservatório de água|pre-building-fdc=Registro de recalque|pre-building-piv=Válvu' +
+  'la indicadora|pre-building-door-double=Porta dupla|pre-building-door-single=Porta|pre-building-door-overhead=P' +
+  'orta basculante|pre-building-stairs1=Escada|pre-building-stairs2=Escada|pre-building-refuge=Área de refúgio|pr' +
+  'e-building-roof-access=Acesso ao telhado|pre-building-separation=Separação de edificação|pre-text-cacf=Central' +
+  ' de comando do prédio|pre-text-faap=Painel repetidor de alarme|pre-text-facp=Central de alarme|pre-text-fap=Pa' +
+  'inel de alarme|pre-text-fdc=Registro de recalque|pre-text-fdkey=Chave dos bombeiros|pre-text-fsp=Painel de inc' +
+  'êndio|pre-text-gen=Gerador|pre-text-rhss=Coifa de cozinha|pre-text-riser=Coluna de sprinkler|hut=Casa|lodging=' +
+  'Hospedagem|leanto=Abrigo simples|shelter-empty=Abrigo|shelter-picnic=Abrigo com mesa|picnicbench=Mesa|camping=' +
+  'Acampamento|campfire=Fogueira|flame=Fogo|bathrooms=Banheiro|photo=Foto|radiotower=Torre de rádio|firelookout=T' +
+  'orre de observação|lighthouse=Farol|anchorage=Ancoradouro|lifepreserver=Boia salva-vidas|marsh=Banhado|waterfa' +
+  'lls=Cachoeira|peak=Ponto alto|drinking-water=Água potável|phone=Telefone|shower=Chuveiro|firstaidplus=Primeiro' +
+  's socorros|binoc=Observação|fuel=Combustível|info=Informação|automobile=Carro|4wd=Veículo 4x4|parked-car=Carro' +
+  ' estacionado|atv=Quadriciclo|snowmobiling=Moto de neve|snowmobiling-no=Proibido moto de neve|gate-side=Porteir' +
+  'a|bicycling-uphill=Bicicleta (subida)|bicycling=Bicicleta|bicycling-downhill=Bicicleta (descida)|bicycling-no=' +
+  'Proibido bicicleta|hiking-uphill=Caminhada (subida)|hiking=Caminhada|hiking-downhill=Caminhada (descida)|snows' +
+  'hoeing=Caminhada na neve|iceskating=Patinação|skiing-xc=Esqui|skiing-downhill=Esqui|snowboarding=Snowboard|sle' +
+  'dding=Trenó|chairlift=Teleférico|caving=Caverna|scrambling=Escalaminhada|climbing-2=Escalada|climbing-1=Escala' +
+  'da|rappelling=Rapel|hanggliding=Asa-delta|paragliding=Parapente|canoeing-1=Canoa|river-rafting=Bote|sailing=Ve' +
+  'la|windsurfing=Windsurfe|personal-watercraft=Moto aquática|snorkeling=Mergulho livre|swimming=Nado|surfing=Sur' +
+  'fe|tidepool=Poça de maré|diving=Mergulho|beach=Praia|fishing=Pesca|shooting=Tiro|canoeing-2=Canoa|kayaking=Cai' +
+  'aque|boatlaunch=Rampa de embarcação|rockfall=Queda de pedras|slip=Risco de escorregar|cliff-edge=Borda de barr' +
+  'anco|danger=Perigo|aed=Desfibrilador|atm=Caixa eletrônico|busstop=Parada de ônibus|construction=Obra|dogs-offl' +
+  'eash=Animal solto|dogs-onleash=Animal com guia|dogs-no=Proibido cães|horses-riding=Cavalo|horses-no=Proibido c' +
+  'avalos|drone=Drone|drones-no=Proibido drone|electric-hookup=Energia elétrica|electric-charging=Recarga elétric' +
+  'a|foodservice=Alimentação|golf=Golfe|wheelchair=Acesso para cadeirante|low-vision-access=Acesso para baixa vis' +
+  'ão|maps=Mapa|rangerstation2=Posto de apoio|recycling=Reciclagem|rv-campground=Área de trailers|tramway=Telefér' +
+  'ico|trashcan=Lixo|wifi=Internet sem fio|airport=Aeroporto|wilderness=Mata|flag-1=Bandeira|flag-2=Bandeira'
 ).split('|').forEach(function (x) { var i = x.indexOf('='); SIGNIFICADOS[x.slice(0, i)] = x.slice(i + 1); });
 function marcador(p) {
   var s = String(p['marker-symbol'] || 'point').split('$'), b = s[0], h = String(p['marker-color'] || '').replace('#', '');
