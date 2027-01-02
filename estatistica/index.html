@@ -113,9 +113,9 @@ details{color:var(--sub);font-size:14px}summary{cursor:pointer;min-height:32px;p
  .mm{position:relative;border:1pt solid var(--marinho);border-radius:2mm;overflow:hidden}#folha>.mm{flex:1 1 0;min-height:0}.mm>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
  .escala{position:absolute;left:4mm;bottom:4mm;border:1.5pt solid #000;border-top:0;height:3mm;font-size:8pt;font-weight:700;text-align:center;line-height:1;padding-top:0;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff;box-shadow:0 1pt 0 #fff}
  .norte{position:absolute;right:4mm;top:4mm;background:#fff;border:1pt solid var(--marinho);border-radius:50%;width:10mm;height:10mm;text-align:center;font-weight:800;font-size:9pt;line-height:1;padding-top:4.6mm;color:var(--marinho)}.norte b{position:absolute;left:50%;top:1mm;margin-left:-1.6mm;border:1.6mm solid transparent;border-top:0;border-bottom:3.2mm solid var(--verm)}
- .ml .duas{columns:2;column-gap:4mm}.ml p{break-inside:avoid}.ml{display:grid;grid-template-columns:1.25fr 1.15fr 1fr;gap:2.5mm;font-size:8.5pt}.ml>div{border:.75pt solid var(--linha);border-radius:1.5mm;padding:2mm 3mm}.ml h3{margin:0 0 1mm;font-size:9.5pt;color:var(--marinho)}
+ .ml .duas{columns:2;column-gap:4mm}.ml p{break-inside:avoid}.ml{display:grid;grid-template-columns:1.15fr 1.15fr 1.15fr;gap:2.5mm;font-size:8.5pt}.ml>div{border:.75pt solid var(--linha);border-radius:1.5mm;padding:2mm 3mm}.ml h3{margin:0 0 1mm;font-size:9.5pt;color:var(--marinho)}
  .ml p{display:flex;align-items:center;gap:2mm;line-height:1.55}.ml p b{margin-left:auto}.ml .li{width:7mm;height:1.1mm;border-radius:1mm;flex:none}
- .ml span{display:flex;align-items:center;gap:2mm;line-height:1.4}.ml span i{width:3.4mm;height:3.4mm;flex:none;box-sizing:border-box}
+ .ml .mi{width:3.9mm;height:3.9mm;object-fit:contain;flex:none}.ml span{display:flex;align-items:center;gap:2mm;line-height:1.4}.ml span i{width:3.4mm;height:3.4mm;flex:none;box-sizing:border-box}
  .ml .cz{background:linear-gradient(#d00,#d00) 50%/100% 30% no-repeat,linear-gradient(#d00,#d00) 50%/30% 100% no-repeat}.ml .lo{background:#fff;border:1.2pt solid #ff7a00;transform:rotate(45deg) scale(.75)}
  .mf{font-size:7.5pt;line-height:1.35;color:#555c68;margin:0}
  details{font-size:8pt;break-inside:avoid;margin-top:7px!important}summary{list-style:none;font-weight:700;min-height:0;padding:0}summary::-webkit-details-marker{display:none}details ul{margin:3px 0 0;padding-left:14px}details li{margin:0;line-height:1.3}
@@ -136,7 +136,7 @@ details{color:var(--sub);font-size:14px}summary{cursor:pointer;min-height:32px;p
 {
 "use strict";
 /* ===== Ajustes por operação ===== */
-const VERSAO="4c0cf9d8f0";                    // preenchida ao gerar a página
+const VERSAO="72dd163def";                    // preenchida ao gerar a página
 const INICIO=Date.UTC(2026,11,27,3);          // 27/12/2026 00:00 de Brasília, igual aos contadores da aba Comando
 const VIRA=7;                                 // o período operacional vira às 7h
 /* "Na área" = até tantos km do Posto de Comando em funcionamento naquela hora; mais longe é deslocamento (vinda do RS, mudança de base).
@@ -188,7 +188,7 @@ async function ponte(tipo,campo){for(let i=0;;i++)try{const j=await pega(PONTE+t
 async function txt(){const w="CreationDate >= timestamp '"+new Date(INICIO).toISOString().slice(0,19).replace("T"," ")+"'",le=(k,campos)=>pega(BASE+FORMS[k][0]+"_form/FeatureServer/0/query?"+new URLSearchParams({f:"json",where:w,outFields:campos,returnGeometry:false})).then(j=>j.features.map(f=>f.attributes));
  return(await Promise.all([le("re","CreationDate,id_da_equipe,relatorio_do_per_op"),le("oc","CreationDate,status_do_evento,equipes_designadas,descricao,relatorio")])).flat()}
 async function trk(){return ponte("estatistica","trajetos")}
-async function pts(){return(await ponte("pontos","features")).filter(f=>f.properties.tipo==="Ponto"&&!/INSTALA/i.test(f.properties.pasta)).map(f=>({t:f.properties.horario,nome:f.properties.nome,d:f.properties.descricao,x:f.geometry?.coordinates?.[0],y:f.geometry?.coordinates?.[1]}))}
+async function pts(){return(await ponte("pontos","features")).filter(f=>f.properties.tipo==="Ponto"&&!/INSTALA/i.test(f.properties.pasta)).map(f=>({t:f.properties.horario,nome:f.properties.nome,d:f.properties.descricao,x:f.geometry?.coordinates?.[0],y:f.geometry?.coordinates?.[1],ic:f.properties.icone||"",sg:f.properties.significado||""}))}
 async function ler(ks){const ps=ks.map(async k=>{try{D[k]=await(k==="trk"?trk():k==="pts"?pts():k==="txt"?txt():form(k));OK[k]=Date.now();delete ERRO[k]}catch(e){ERRO[k]=e.message}});
  await Promise.all(ps.filter((_,i)=>FORMS[ks[i]]));pinta();await Promise.all(ps);pinta()}   // os formulários não esperam o CalTopo
 
@@ -389,8 +389,8 @@ async function fotografa(trs,q,W,A){
   l.refreshInterval=0;l.url=URL.createObjectURL(new Blob([JSON.stringify({type:"FeatureCollection",features:(await ponte(tipo,"features")).filter(f=>tipo!=="pontos"||noDia(f.properties.horario))})],{type:"application/json"}))}));
  const pt=cam("CalTopo - Pontos e equipes");
  if(pt){pt.definitionExpression="tipo = 'Ponto'";pt.labelingInfo=[{labelPlacement:"above-center",deconflictionStrategy:"static",
-  labelExpressionInfo:{expression:"var n=$feature.nome; if(Mid(n,2,1)=='/'&&Mid(n,5,1)=='/') n=$feature.descricao; if(IsEmpty(n)||Count(n)>44) return ''; return Upper(Left(n,1))+Lower(Mid(n,1));"},
-  symbol:{type:"text",color:"#111",haloColor:"#fff",haloSize:1.5,font:{family:"Arial",size:8.5,weight:"bold"}}}]}
+  labelExpressionInfo:{expression:"var n=$feature.nome; if(Mid(n,2,1)=='/'&&Mid(n,5,1)=='/') n=$feature.descricao; if(IsEmpty(n)||Count(n)>26) return ''; return Upper(Left(n,1))+Lower(Mid(n,1));"},
+  symbol:{type:"text",color:"#222",haloColor:"#fff",haloSize:1,font:{family:"Arial",size:6.5,weight:"normal"}}}]}
  const g=new Camada(),quadro=new Extent({xmin:q.b[0],ymin:q.b[1],xmax:q.b[2],ymax:q.b[3],spatialReference:{wkid:4326}});
  map.allLayers.filter(l=>/^Água em .*satélite/.test(l.title)).forEach(l=>{l.visible=true;l.opacity=.6});   // água do satélite, onde houver para a área
  [["#fff",5.5],[null,3]].forEach(([c,w])=>trs.forEach(t=>g.add(new Graphic({geometry:{type:"polyline",paths:t.l,spatialReference:{wkid:4326}},symbol:{type:"simple-line",color:c||t.cor,width:w,cap:"round",join:"round"}}))));
@@ -417,7 +417,12 @@ function simbolos(F){const s=(q,n)=>`<span>${q}${n}</span>`,cx=(f,b)=>`<i style=
  if(tem(/^Necessidades/))o.push(s(`<i style="background:#0a73b8;border-radius:50%"></i>`,"Necessidade humanitária"));
  if(tem(/^Solicitação de Log/))o.push(s(`<i class="lo" style="background:#f7c92c;border-color:#8a6d00"></i>`,"Pedido de logística"));
  if(tem(/^Posto de Comando$/))o.push(s(cx("#ff9c12","#111"),"Posto de Comando"));
- if(F.marcas)o.push(s('<i class="lo"></i>',"Marcação das equipes"));return o}
+ return o}
+/* Marcações no quadro, com o mesmo ícone do CalTopo */
+const ICONE="https://ufrgs.maps.arcgis.com/sharing/rest/content/items/"+MAPA+"/resources/ic/",icone=k=>ICONE+k.replace(/_p_([^26])$/,"_$1")+".png";
+function marcacoes(ms){const m=new Map();ms.forEach(x=>{const k=x.sg||"Outras marcações",o=m.get(k)||{n:0,ic:x.ic||"point_2",t:k};o.n++;m.set(k,o)});
+ const a=[...m.values()].sort((p,q)=>(p.t==="Outras marcações")-(q.t==="Outras marcações")||q.n-p.n);if(a.length<=6)return a;
+ const r=a.slice(5);return[...a.slice(0,5),{n:soma(r,x=>x.n),ic:"point_2",t:"Outras marcações"}]}
 /* Altura do mapa em milímetros: página menos cabeçalho, legenda e rodapé */
 const alturaMapa=(linhasT,linhasS)=>Math.max(120,269-18-7.5-8-(11+Math.max(linhasT*4.7,linhasS*4.3,3*4.7)));
 function folha(){const el=$("folha");if(!FOLHA||FOLHA.per!==per||exemplo){el.innerHTML="";return}
@@ -426,7 +431,7 @@ function folha(){const el=$("folha");if(!FOLHA||FOLHA.per!==per||exemplo){el.inn
  <div class="mm"><img src="${F.img}" alt="Mapa da área de maior atividade, com trajetos e marcações das equipes"><div class="norte">N<b></b></div><div class="escala" style="width:${e/larg*100}%">${e<1000?e+" m":e/1000+" km"}</div></div>
  <div class="ml"><div><h3>Trajeto das equipes</h3><div class="${F.es.length>6?"duas":""}">${F.es.map(x=>`<p><i class="li" style="background:${x.cor}"></i>${esc(x.nome)}</p>`).join("")||"<p>Sem trajeto neste quadro</p>"}</div></div>
  <div><h3>No mapa</h3>${sim.join("")||"<span>Mapa base</span>"}</div>
- <div class="mn"><h3>Neste quadro</h3><p>Equipes com trajeto<b>${nf(F.es.length)}</b></p><p>Marcações das equipes<b>${nf(F.marcas)}</b></p><p>Largura do quadro<b>${nf(larg/1000,1)} km</b></p></div></div>
+ <div class="mn"><h3>Marcações das equipes: ${nf(F.marcas)}</h3>${F.lm.map(x=>`<p><img class="mi" src="${icone(x.ic)}" alt="">${esc(x.t)}<b>${nf(x.n)}</b></p>`).join("")||"<p>Nenhuma neste quadro</p>"}</div></div>
  <p class="mf">Quadro na área de maior atividade do período.${F.fora?" "+F.fora:""} Situação em ${dm(F.t)}/${loc(F.t).getUTCFullYear()}, ${hora(F.t)}. Mapa base: colaboradores do OpenStreetMap, Esri.</p>`}
 function foraDoQuadro(b,n){const a=[],c=centro();if(c&&c.status_do_posto_de_comando==="Ativo"&&(per==="op"||per===pd(Date.now()))&&!dentro(c.x,c.y,b)){const x=(b[0]+b[2])/2,y=(b[1]+b[3])/2,k=dkm(y,x,c),g=(Math.atan2((c.x-x)*Math.cos(y*Math.PI/180),c.y-y)*180/Math.PI+360)%360;
   a.push(`O Posto de Comando fica a ${nf(k,k<10?1:0)} km, a ${["norte","nordeste","leste","sudeste","sul","sudoeste","oeste","noroeste"][Math.round(g/45)%8]}.`)}
@@ -435,9 +440,9 @@ async function preparaMapa(){if(per==="hist"||(FOLHA&&FOLHA.per===per&&Date.now(
  avisa("Preparando o mapa para a impressão. Leva alguns segundos…");const p=per;
  try{const falta=["pc","eq","trk","pts"].filter(k=>!D[k]);if(falta.length){await ler(falta);if(falta.some(k=>!D[k]))throw new Error("sem dados para o mapa")}   // nunca sai sem os trajetos em silêncio
   if(!foco(1)){$("aviso").hidden=true;return true}
-  const W=930,q0=foco(.9),T=await trajetosDoMapa(q0.b),n=T.es.length,A=Math.round(alturaMapa(n>6?Math.ceil(n/2):n,7)*5),q=foco(W/A),{es,trs}=await trajetosDoMapa(q.b),ms=v("pts").filter(x=>noDia(x.t)),marcas=ms.filter(x=>dentro(x.x,x.y,q.b)).length;
+  const W=930,q0=foco(.9),T=await trajetosDoMapa(q0.b),n=T.es.length,A=Math.round(alturaMapa(n>6?Math.ceil(n/2):n,7)*5),q=foco(W/A),{es,trs}=await trajetosDoMapa(q.b),ms=v("pts").filter(x=>noDia(x.t)),nq=ms.filter(x=>dentro(x.x,x.y,q.b)),marcas=nq.length,lm=marcacoes(nq);
   const A2=Math.round(A*1.12);   // sobra em altura: o papel corta em cima e embaixo, nunca dos lados, e a escala continua certa
-  FOLHA={per:p,es,marcas,fora:foraDoQuadro(q.b,ms.length-marcas),...await fotografa(trs,q,W,A2).catch(()=>fotografa(trs,q,W,A2))};folha();await $("folha").querySelector(".mm img").decode();$("aviso").hidden=true;return true}
+  FOLHA={per:p,es,marcas,lm,fora:foraDoQuadro(q.b,ms.length-marcas),...await fotografa(trs,q,W,A2).catch(()=>fotografa(trs,q,W,A2))};folha();await $("folha").querySelector(".mm img").decode();await Promise.all([...$("folha").querySelectorAll(".mi")].map(i=>i.decode().catch(()=>i.remove())));$("aviso").hidden=true;return true}
  catch(e){avisa("O mapa não carregou agora. O relatório sai sem a página do mapa; tente de novo em um minuto.");return false}}
 
 /* ===== Eventos ===== */
