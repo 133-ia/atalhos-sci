@@ -136,7 +136,7 @@ details{color:var(--sub);font-size:14px}summary{cursor:pointer;min-height:32px;p
 {
 "use strict";
 /* ===== Ajustes por operação ===== */
-const VERSAO="72dd163def";                    // preenchida ao gerar a página
+const VERSAO="cae35945de";                    // preenchida ao gerar a página
 const INICIO=Date.UTC(2026,11,27,3);          // 27/12/2026 00:00 de Brasília, igual aos contadores da aba Comando
 const VIRA=7;                                 // o período operacional vira às 7h
 /* "Na área" = até tantos km do Posto de Comando em funcionamento naquela hora; mais longe é deslocamento (vinda do RS, mudança de base).
@@ -394,7 +394,8 @@ async function fotografa(trs,q,W,A){
  const g=new Camada(),quadro=new Extent({xmin:q.b[0],ymin:q.b[1],xmax:q.b[2],ymax:q.b[3],spatialReference:{wkid:4326}});
  map.allLayers.filter(l=>/^Água em .*satélite/.test(l.title)).forEach(l=>{l.visible=true;l.opacity=.6});   // água do satélite, onde houver para a área
  [["#fff",5.5],[null,3]].forEach(([c,w])=>trs.forEach(t=>g.add(new Graphic({geometry:{type:"polyline",paths:t.l,spatialReference:{wkid:4326}},symbol:{type:"simple-line",color:c||t.cor,width:w,cap:"round",join:"round"}}))));
- map.add(g);const op=map.layers.find(l=>l.title==="Operação");if(op)map.reorder(op,map.layers.length-1);   // Posto de Comando por cima dos trajetos
+ map.add(g);if(pt){pt.parent?.remove?.(pt);map.add(pt)}   // ícones das marcações por cima dos trajetos
+ const op=map.layers.find(l=>l.title==="Operação");if(op)map.reorder(op,map.layers.length-1);   // Posto de Comando por cima dos trajetos
  const div=document.createElement("div");div.style.cssText=`position:fixed;left:-3000px;top:0;width:${W}px;height:${A}px`;document.body.append(div);
  const vista=new MapView({container:div,map,ui:{components:[]},constraints:{snapToZoom:false},extent:quadro});
  try{await vista.when();await new Promise(r=>setTimeout(r,1500));await Promise.race([ru.whenOnce(()=>!vista.updating),new Promise(r=>setTimeout(r,25000))]);await new Promise(r=>setTimeout(r,700));
